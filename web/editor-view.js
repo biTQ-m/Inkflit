@@ -24,6 +24,7 @@ import { closeCompletion, completionStatus } from '@codemirror/autocomplete';
 import { cancelPageMotion, replaceNotePage } from './page-slide.js';
 import { noteScrollCues } from './scroll-cues.js';
 import { indentVimSelection, shiftVimListSelection } from './vim-indent.js';
+import { attachments } from './attachments.js';
 
 // Markdown tokens that defaultHighlightStyle colors for light mode only
 // (#219 dark blue): give them theme colors. Scoped to Markdown, so code
@@ -99,7 +100,7 @@ function makeState(content) {
   const initial = EditorState.create({ doc: content, selection: { anchor: nearestEditablePosition(Text.of(content.split('\n')), 0, 0, true) }, extensions: [
     vimCompartment.of(app.vimEnabled ? vim() : []), history(), blockProtection, checklistPrefixProtection, listPasteRules, EditorView.clipboardOutputFilter.of(visibleCopiedText), mergeFirstInsert,
     drawSelection(), highlightActiveLine(), markdown({ codeLanguages: codeLanguage, extensions: markdownBlockMarkers }), tasks, features, codeLineNumbers, noteComments, noteHeadings, noteInlineCode, noteListIndent,
-    syntaxHighlighting(defaultHighlightStyle), syntaxHighlighting(markdownColors), syntaxHighlighting(classHighlighter), EditorView.lineWrapping, scrollOff, noteScrollCues, snippets,
+    syntaxHighlighting(defaultHighlightStyle), syntaxHighlighting(markdownColors), syntaxHighlighting(classHighlighter), EditorView.lineWrapping, scrollOff, noteScrollCues, snippets, attachments,
     plainEnter, keymap.of([...defaultKeymap, ...historyKeymap]),
     saveOnChange
   ] });

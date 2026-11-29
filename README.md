@@ -117,6 +117,10 @@ Notes are stored as individual UTF-8 Markdown files in `~/Documents/Inkflit/note
 
 Markdown checkboxes (`[ ]`, `[x]`, `- [ ]`) are clickable in the editor; their source remains Markdown. `//` at the start of a line comments that line. Language-labelled Markdown code fences are highlighted.
 
+## Images and attachments
+
+Paste a copied image with `⌘V`, or drag image files into the editor and drop them at the insertion marker. Type `@` and select **Add Attachments…** (`@attach`) to choose images or any regular file. The note shows clickable filenames and saves the original files in `attachments/` alongside `notes/`. Click an image for a transparent full-screen preview and press `Esc` to close it. Other files are revealed in Finder.
+
 ## Search and automation
 
 Use the search button, `⌘⇧F` or the menu bar's **Search Notes** item to search current notes. Use the arrow keys and Return to open a result; Esc closes the search. Backups and Trash are excluded.

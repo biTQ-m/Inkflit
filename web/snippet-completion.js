@@ -13,6 +13,7 @@ import { matchSnippets, fuzzySnippetName, snippetContext, addSnippetSource, temp
 import { functionSnippets, unitSnippets, unitCategories, currencySnippets, constantSnippets, constantCategories } from './math-snippets.js';
 import { currencyCodes, loadRates } from './rates.js';
 import { scopeAt } from './features.js';
+import { attachmentOption } from './attachments.js';
 
 const currentContext = () => snippetContext({ native: nativeRequest, locale: lang(), rates: loadRates });
 
@@ -328,6 +329,8 @@ export function snippetCompletions(context, showEmpty = false) {
     shown.add(key); return true;
   });
   const options = inMath ? mathOptions(query, matches, rows) : matches.map(snippetOption);
+  const attachment = !inMath && attachmentOption(query);
+  if (attachment) options.splice(!query || options[0]?.label === attachment.label ? 1 : 0, 0, attachment);
   if (!options.length && showEmpty && rows.length) options.push({ label: t('snippet.noMatches'), noMatch: true, apply: () => {} });
   // filter: false because matchSnippets already filtered, including aliases.
   return options.length ? { from: word.from, options, filter: false } : null;

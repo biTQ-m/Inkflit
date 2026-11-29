@@ -255,6 +255,14 @@
     <li><b>Code fences:</b> <code>```js</code> fences are highlighted by language.</li>
   </ul>
   <p>While you move through a long note, three lines stay visible above and below the cursor.</p>
+  <h3>Images and attachments</h3>
+  <ul>
+    <li>Paste a copied image with <kbd>⌘V</kbd>, or drag image files from Finder into the editor. The vertical marker shows where the references will be inserted.</li>
+    <li>Type <code>@</code> and select <b>Add Attachments…</b> (<code>@attach</code>) to choose one or more images or other files.</li>
+    <li>Click an image filename to open a transparent full-screen preview on the note's display. Press <kbd>Esc</kbd> or click the close button to return. Click any other attachment to locate it in Finder.</li>
+  </ul>
+  <p>Pasted or dragged images can be up to 25 MiB each. Common formats include PNG, JPEG, GIF, HEIC, TIFF and WebP. A preview shows the primary frame of an animated image.</p>
+  <p>Inkflit copies files into <code>attachments/</code> in your notes folder. The note stores a Markdown reference such as <code>![Screenshot.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>. Undoing an insertion or deleting a note leaves the file available to backups and notes in the Trash.</p>
   <h3>Snippets</h3>
   <p>Type <code>@</code> and a word to insert a value.</p>
   <ul>
@@ -839,6 +847,14 @@ open 'inkflit://note/get?index=1'</code></pre>
     <li><b>代码围栏：</b><code>```js</code> 这样的代码围栏会按语言高亮。</li>
   </ul>
   <p>在长笔记里移动光标时，光标上下始终保留三行可见。</p>
+  <h3>图片与附件</h3>
+  <ul>
+    <li>复制图片后按 <kbd>⌘V</kbd> 粘贴，也可以把图片文件从 Finder 拖进编辑器。拖动时的竖线标出松手后的插入位置。</li>
+    <li>输入 <code>@</code>，选择「添加附件…」（<code>@attach</code>），可以一次选择多张图片或其他文件。</li>
+    <li>点击图片文件名，在笔记所在的显示器上打开透明背景的全屏预览。按 <kbd>Esc</kbd> 或点击关闭按钮返回笔记。点击其他附件会在 Finder 中定位文件。</li>
+  </ul>
+  <p>粘贴或拖入的图片单张上限为 25 MiB。常见格式包括 PNG、JPEG、GIF、HEIC、TIFF 和 WebP。动图预览显示主帧。</p>
+  <p>文件会复制到笔记目录下的 <code>attachments/</code>。正文保存 Markdown 引用，例如 <code>![截图.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>。撤销插入或删除笔记后，附件文件仍会保留，备份和回收站里的笔记可以继续引用。</p>
   <h3>片段</h3>
   <p>输入 <code>@</code> 加一个词，插入常用值。</p>
   <ul>
@@ -1423,6 +1439,14 @@ open 'inkflit://note/get?index=1'</code></pre>
     <li><b>程式碼圍欄：</b><code>```js</code> 這樣的程式碼圍欄會依語言突顯。</li>
   </ul>
   <p>在長筆記裡移動游標時，游標上下始終保留三行可見。</p>
+  <h3>圖片與附件</h3>
+  <ul>
+    <li>複製圖片後按 <kbd>⌘V</kbd> 貼上，也可以把圖片檔案從 Finder 拖進編輯器。拖曳時的直線標出放開後的插入位置。</li>
+    <li>輸入 <code>@</code>，選擇「加入附件…」（<code>@attach</code>），可以一次選擇多張圖片或其他檔案。</li>
+    <li>點擊圖片檔名，在筆記所在的顯示器開啟透明背景的全螢幕預覽。按 <kbd>Esc</kbd> 或點擊關閉按鈕返回筆記。點擊其他附件會在 Finder 中顯示檔案。</li>
+  </ul>
+  <p>貼上或拖入的圖片每張上限為 25 MiB。常見格式包括 PNG、JPEG、GIF、HEIC、TIFF 和 WebP。動態圖片預覽會顯示主影格。</p>
+  <p>檔案會複製到筆記目錄的 <code>attachments/</code>。內容以 Markdown 引用儲存，例如 <code>![截圖.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>。復原插入或刪除筆記後，仍會保留附件檔案，供備份和回收站中的筆記使用。</p>
   <h3>片段</h3>
   <p>輸入 <code>@</code> 加一個詞，插入常用值。</p>
   <ul>
@@ -2007,6 +2031,14 @@ open 'inkflit://note/get?index=1'</code></pre>
     <li><b>コードフェンス：</b><code>```js</code> のようなコードフェンスは言語ごとに色分けされます。</li>
   </ul>
   <p>長いノートでカーソルを動かすと、カーソルの上下に常に 3 行が見えるようにスクロールします。</p>
+  <h3>画像と添付ファイル</h3>
+  <ul>
+    <li>コピーした画像は <kbd>⌘V</kbd> で貼り付けられます。Finder から画像ファイルをエディタにドラッグすることもできます。縦のマーカーが挿入位置を示します。</li>
+    <li><code>@</code> を入力し、「添付ファイルを追加…」（<code>@attach</code>）を選ぶと、画像やほかのファイルをまとめて選択できます。</li>
+    <li>画像のファイル名をクリックすると、ノートと同じディスプレイで背景が透明な全画面プレビューが開きます。<kbd>Esc</kbd> または閉じるボタンで戻ります。ほかの添付ファイルはクリックすると Finder に表示されます。</li>
+  </ul>
+  <p>貼り付けやドラッグで追加する画像は 1 枚あたり最大 25 MiB です。PNG、JPEG、GIF、HEIC、TIFF、WebP などに対応します。アニメーション画像のプレビューには主要フレームが表示されます。</p>
+  <p>ファイルはノートフォルダ内の <code>attachments/</code> にコピーされます。ノートには <code>![スクリーンショット.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code> のような Markdown の参照が記録されます。挿入を取り消したりノートを削除したりしても、バックアップやゴミ箱にあるノートから引き続き参照できます。</p>
   <h3>スニペット</h3>
   <p><code>@</code> と単語を入力すると値を挿入できます。</p>
   <ul>

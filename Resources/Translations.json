@@ -1,4 +1,28 @@
 {
+  "attachment.choose": {
+    "en": "Add Attachments…",
+    "zh-Hans": "添加附件…",
+    "zh-Hant": "加入附件…",
+    "ja": "添付ファイルを追加…"
+  },
+  "attachment.close": {
+    "en": "Close Image Preview",
+    "zh-Hans": "关闭图片预览",
+    "zh-Hant": "關閉圖片預覽",
+    "ja": "画像プレビューを閉じる"
+  },
+  "attachment.importFailed": {
+    "en": "Some attachments could not be added.",
+    "zh-Hans": "有附件未能添加。",
+    "zh-Hant": "有附件未能加入。",
+    "ja": "追加できなかった添付ファイルがあります。"
+  },
+  "attachment.openFailed": {
+    "en": "The attachment is missing or unreadable.",
+    "zh-Hans": "附件不存在或无法读取。",
+    "zh-Hant": "附件不存在或無法讀取。",
+    "ja": "添付ファイルが見つからないか、読み込めません。"
+  },
   "app.settingsMenu": {
     "en": "Settings…",
     "zh-Hans": "设置…",

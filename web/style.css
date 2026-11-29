@@ -203,6 +203,22 @@ footer{position:relative}
 .command-row .palette-row-indicator{grid-column:4;text-align:center}
 .editor .cm-content .inkflit-md-label{color:var(--ui-accent,#b95c1d)}
 .editor .cm-content .cm-note-inline-code{padding:1px 3px;border-radius:4px;background:color-mix(in srgb,var(--ui-accent,#b95c1d) 14%,transparent)}
+.editor .cm-attachment-link {
+  appearance:none; display:inline-block; max-width:min(22em, 100%); overflow:visible;
+  padding:0 .35em; vertical-align:baseline; font:inherit; color:var(--ui-accent,#b95c1d);
+  background:color-mix(in srgb,var(--ui-accent) 13%,transparent);
+}
+.editor .cm-attachment-label {
+  display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  text-decoration:underline; text-underline-offset:.15em;
+}
+.editor .cm-attachment-link:hover { background:color-mix(in srgb,var(--ui-accent) 25%,transparent); }
+.editor .cm-attachment-drop { width:3px; border-radius:2px; background:var(--ui-accent); }
+.editor .cm-attachment-drop::before,.editor .cm-attachment-drop::after {
+  content:""; position:absolute; left:-3px; width:9px; height:3px; border-radius:2px; background:inherit;
+}
+.editor .cm-attachment-drop::before { top:0; }
+.editor .cm-attachment-drop::after { bottom:0; }
 /* Snippet list (@codemirror/autocomplete), in the palette's colors. */
 .editor .cm-tooltip.cm-tooltip-autocomplete{border:1px solid var(--ui-border);border-radius:8px;background:var(--ui-paper);box-shadow:0 8px 24px rgba(0,0,0,.16);overflow:hidden}
 .editor .cm-tooltip.cm-tooltip-autocomplete>ul{max-height:220px;padding:4px;font:13px ui-monospace,"SF Mono",Menlo,monospace}

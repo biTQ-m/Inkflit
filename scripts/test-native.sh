@@ -3,6 +3,29 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/native-test-common.sh
 setup_native_test inkflit-native-test nativetest InkflitNativeTest.app
+python3 - "$test_dir/attachments-store" "$test_app/Contents/MacOS/Inkflit" <<'PY'
+import base64, json, os, pathlib, subprocess, sys
+root = pathlib.Path(sys.argv[1])
+(root / 'notes').mkdir(parents=True)
+notes = {'test': 'First line\nDrop here', 'picker': ''}
+for note_id, content in notes.items():
+    filename = base64.urlsafe_b64encode(note_id.encode()).decode().rstrip('=') + '.md'
+    (root / 'notes' / filename).write_text(content, encoding='utf-8')
+for name in ('backups', 'trash'):
+    (root / name).mkdir()
+(root / 'index.json').write_text(json.dumps({
+    'version': 1, 'selected': 'test',
+    'notes': [{'id': note_id, 'updated': '2026-01-01'} for note_id in notes]
+}), encoding='utf-8')
+env = {**os.environ, 'INKFLIT_ISOLATED_TEST': '1', 'INKFLIT_FILE_STORAGE_TEST': '1',
+       'INKFLIT_ATTACHMENT_TEST': '1', 'INKFLIT_DATA_PATH': str(root / 'index.json')}
+try:
+    result = subprocess.run([sys.argv[2]], env=env, timeout=25)
+except subprocess.TimeoutExpired:
+    sys.exit('FAIL: native attachment test timed out')
+sys.exit(result.returncode)
+PY
+if [[ "$#" -gt 0 && "$1" == "--attachments" ]]; then exit 0; fi
 for indentation in spaces2 spaces4 tabs; do
   python3 - "$test_dir/notes.json" <<'PY'
 import json, sys

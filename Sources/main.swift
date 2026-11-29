@@ -4,7 +4,7 @@ import Carbon
 import ServiceManagement
 import Sparkle
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKUIDelegate {
     var window: NotePanel!
     var web: WKWebView!
     var backdrop: NSVisualEffectView!
@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     var hotKeyItem: NSMenuItem!
     var settingsController: SettingsController?
     private var updateController: SPUStandardUpdaterController?
+    private var imagePreview: ImagePreviewPanel?
+    private var attachmentPicker: NSOpenPanel?
     var reopenLanguageSettings = false
     var activationObserver: NSObjectProtocol?
     let isolatedTest = ProcessInfo.processInfo.environment["INKFLIT_ISOLATED_TEST"] == "1"
@@ -53,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     private var pendingURLs: [URL] = []
     private let saveDelay: TimeInterval = 0.5
     private let maximumSaveDelay: TimeInterval = 2
+    private let notePageURL = Bundle.main.resourceURL!.appendingPathComponent("web/index.html")
     #if INKFLIT_NATIVE_TEST
     var testSuccessfulSaves = 0
     var testSaveRetryScheduled: Bool { saveWork != nil && pendingSave != nil }
@@ -100,6 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         windowRoot.submenu = windowMenu; mainMenu.addItem(windowRoot); NSApp.mainMenu = mainMenu
         let config = WKWebViewConfiguration()
         config.userContentController.add(self, name: "inkflit")
+        config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "inkflitAttachment")
         web = DragWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self; web.uiDelegate = self
         web.underPageBackgroundColor = .clear
@@ -138,8 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                   activated.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
             self.hideWindow(automatically: true)
         }
-        let url = Bundle.main.resourceURL!.appendingPathComponent("web/index.html")
-        web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        web.loadFileURL(notePageURL, allowingReadAccessTo: notePageURL.deletingLastPathComponent())
         let defaults = UserDefaults.standard
         if defaults.object(forKey: "hotKeyCode") != nil { hotKeyCode = UInt32(defaults.integer(forKey: "hotKeyCode")); hotKeyModifiers = UInt32(defaults.integer(forKey: "hotKeyModifiers")) }
         hotKeyDisabled = defaults.bool(forKey: "hotKeyDisabled")
@@ -581,7 +584,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     }
     @objc func showSearch() { showWindow(); web.evaluateJavaScript("window.openNoteSearch?.()", completionHandler: nil) }
     func toggleWindow() {
-        if canHideAutomatically && !hidePending && window.isVisible && window.isKeyWindow { hideWindow(automatically: true) }
+        if let imagePreview { imagePreview.dismiss() }
+        else if canHideAutomatically && !hidePending && window.isVisible && window.isKeyWindow { hideWindow(automatically: true) }
         else { showNoteWindow(followPointer: true) }
     }
     func inputSourceID(_ source: TISInputSource) -> String? {
@@ -603,6 +607,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         savedInputSource = nil; forcedInputSourceID = nil
     }
     func applicationDidResignActive(_ notification: Notification) {
+        imagePreview?.orderOut(nil); imagePreview = nil
         if !isolatedTest && window?.isVisible == true { hideWindow(automatically: true) }
     }
     func windowDidBecomeKey(_ notification: Notification) { updateInputSource() }
@@ -686,6 +691,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         return !settings.isVisible || settings.isMiniaturized
     }
     func hideWindow(automatically: Bool = false) {
+        guard attachmentPicker == nil else { return }
         guard !automatically || canHideAutomatically else { return }
         hideGeneration += 1; hidePending = true; let request = hideGeneration
         requestFlush { [weak self] success, _ in
@@ -795,7 +801,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         if isolatedTest && ProcessInfo.processInfo.environment["INKFLIT_PLAIN_TEXT_TEST"] == "1" {
             NativeCodeEditingTest.startPlainText(self)
         }
-        if isolatedTest && ProcessInfo.processInfo.environment["INKFLIT_FILE_STORAGE_TEST"] == "1" && ProcessInfo.processInfo.environment["INKFLIT_DELETE_NOTICES_TEST"] != "1" && ProcessInfo.processInfo.environment["INKFLIT_AUTOSAVE_TEST"] != "1" && ProcessInfo.processInfo.environment["INKFLIT_AUTOSAVE_STREAM_TEST"] != "1" && ProcessInfo.processInfo.environment["INKFLIT_ONBOARDING_TEST"] != "1" && ProcessInfo.processInfo.environment["INKFLIT_AUTOMATION_TEST"] != "1" {
+        if isolatedTest && ProcessInfo.processInfo.environment["INKFLIT_ATTACHMENT_TEST"] == "1" {
+            NativeAttachmentTest.start(self)
+        } else if isolatedTest && ProcessInfo.processInfo.environment["INKFLIT_FILE_STORAGE_TEST"] == "1" && ProcessInfo.processInfo.environment["INKFLIT_DELETE_NOTICES_TEST"] != "1" && ProcessInfo.processInfo.environment["INKFLIT_AUTOSAVE_TEST"] != "1" && ProcessInfo.processInfo.environment["INKFLIT_AUTOSAVE_STREAM_TEST"] != "1" && ProcessInfo.processInfo.environment["INKFLIT_ONBOARDING_TEST"] != "1" && ProcessInfo.processInfo.environment["INKFLIT_AUTOMATION_TEST"] != "1" {
             NativeCodeEditingTest.startFileStorage(self)
         }
         if isolatedTest && ProcessInfo.processInfo.environment["INKFLIT_AUTOSAVE_TEST"] == "1" {
@@ -1078,6 +1086,81 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         }
         try FileManager.default.createDirectory(at: storageURL.deletingLastPathComponent(), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         try data.write(to: storageURL, options: .atomic)
+    }
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.standardizedFileURL == notePageURL.standardizedFileURL,
+              let body = message.body as? [String: Any], let action = body["action"] as? String else {
+            replyHandler(nil, L("attachment.importFailed")); return
+        }
+        let root = storageURL.deletingLastPathComponent()
+        switch action {
+        case "import-image":
+            guard attachmentStorageIsAvailable(), let data = body["data"] as? String, let name = body["name"] as? String,
+                  let attachment = try? NoteAttachments.importImage(data, named: name, in: root) else {
+                replyHandler(nil, L("attachment.importFailed")); return
+            }
+            replyHandler(attachment.message, nil)
+        case "choose":
+            chooseAttachments(replyHandler)
+        case "open":
+            guard let filename = body["filename"] as? String, let image = body["image"] as? Bool,
+                  let url = try? NoteAttachments.file(filename, in: root) else {
+                replyHandler(nil, L("attachment.openFailed")); return
+            }
+            if image {
+                guard let screen = window.screen ?? NSScreen.main,
+                      let preview = NoteAttachments.preview(url, maxPixels: Int(max(screen.frame.width, screen.frame.height) * screen.backingScaleFactor)) else {
+                    replyHandler(nil, L("attachment.openFailed")); return
+                }
+                showImagePreview(preview, name: body["name"] as? String ?? filename, screen: screen)
+            } else {
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            }
+            replyHandler(true, nil)
+        default:
+            replyHandler(nil, L("attachment.importFailed"))
+        }
+    }
+    private func attachmentStorageIsAvailable() -> Bool {
+        !requireExistingStorage || FileManager.default.fileExists(atPath: storageURL.path)
+    }
+    private func chooseAttachments(_ reply: @escaping (Any?, String?) -> Void) {
+        guard attachmentPicker == nil else { reply(["items": [], "failed": false], nil); return }
+        let panel = NSOpenPanel()
+        panel.title = L("attachment.choose")
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = true
+        panel.treatsFilePackagesAsDirectories = true
+        attachmentPicker = panel
+        panel.beginSheetModal(for: window) { [self] result in
+            attachmentPicker = nil
+            var items: [[String: Any]] = []
+            var failed = false
+            if result == .OK {
+                guard attachmentStorageIsAvailable() else { reply(nil, L("attachment.importFailed")); return }
+                let root = storageURL.deletingLastPathComponent()
+                for url in panel.urls {
+                    if let attachment = try? NoteAttachments.importFile(url, in: root) { items.append(attachment.message) }
+                    else { failed = true }
+                }
+            }
+            reply(["items": items, "failed": failed], nil)
+        }
+    }
+    private func showImagePreview(_ image: NSImage, name: String, screen: NSScreen) {
+        imagePreview?.orderOut(nil)
+        let panel = ImagePreviewPanel(image: image, name: name, screen: screen)
+        panel.didDismiss = { [weak self] in
+            guard let self else { return }
+            self.imagePreview = nil
+            if NSApp.isActive && self.window.isVisible {
+                self.window.makeKeyAndOrderFront(nil)
+                self.web.evaluateJavaScript("window.focusEditor?.()", completionHandler: nil)
+            }
+        }
+        imagePreview = panel
+        panel.makeKeyAndOrderFront(nil)
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any], let type = body["type"] as? String else { return }

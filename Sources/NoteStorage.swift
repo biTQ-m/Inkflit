@@ -81,6 +81,7 @@ enum NoteFiles {
     static let files = FileManager.default
     static func index(_ directory: URL) -> URL { directory.appendingPathComponent("index.json") }
     static func snippetsURL(_ directory: URL) -> URL { directory.appendingPathComponent("snippets.json") }
+    static func attachmentsURL(_ directory: URL) -> URL { directory.appendingPathComponent("attachments", isDirectory: true) }
     /// User snippets, or none when the file does not exist yet.
     static func readSnippets(_ directory: URL) throws -> [UserSnippet] {
         let url = snippetsURL(directory)
@@ -123,8 +124,8 @@ enum NoteFiles {
     // Install into an existing user-selected directory without replacing unrelated files.
     static func install(_ stage: URL, in directory: URL) throws {
         let archives = try files.contentsOfDirectory(atPath: stage.path).filter { $0.hasPrefix("index-before-rebuild-") && $0.hasSuffix(".json") }
-        let snippets = files.fileExists(atPath: stage.appendingPathComponent("snippets.json").path) ? ["snippets.json"] : []
-        let names = ["notes", "backups", "trash"] + archives + snippets + ["index.json"]
+        let optional = ["snippets.json", "attachments"].filter { files.fileExists(atPath: stage.appendingPathComponent($0).path) }
+        let names = ["notes", "backups", "trash"] + archives + optional + ["index.json"]
         for name in names where files.fileExists(atPath: directory.appendingPathComponent(name).path) { throw NoteStorageError.destinationExists }
         for name in names { try files.moveItem(at: stage.appendingPathComponent(name), to: directory.appendingPathComponent(name)) }
         try files.removeItem(at: stage)
@@ -144,10 +145,16 @@ enum NoteFiles {
         guard try read(source) == snapshot else { throw NoteStorageError.invalidSnapshot }
         try files.createDirectory(at: destination, withIntermediateDirectories: true)
         for name in ["notes", "backups", "trash", "index.json", "snippets.json"] where files.fileExists(atPath: destination.appendingPathComponent(name).path) { throw NoteStorageError.destinationExists }
+        let hasAttachments = files.fileExists(atPath: attachmentsURL(source).path)
+        if hasAttachments && (try? files.attributesOfItem(atPath: attachmentsURL(destination).path)) != nil {
+            throw NoteStorageError.destinationExists
+        }
         let stage = destination.appendingPathComponent(".inkflit-copy-\(UUID().uuidString)", isDirectory: true)
         try files.createDirectory(at: stage, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: stage) }
         for name in ["notes", "backups", "trash", "index.json"] { try files.copyItem(at: source.appendingPathComponent(name), to: stage.appendingPathComponent(name)) }
         if files.fileExists(atPath: snippetsURL(source).path) { try files.copyItem(at: snippetsURL(source), to: snippetsURL(stage)) }
+        if hasAttachments { try files.copyItem(at: attachmentsURL(source), to: attachmentsURL(stage)) }
         for name in try files.contentsOfDirectory(atPath: source.path) where name.hasPrefix("index-before-rebuild-") && name.hasSuffix(".json") {
             try files.copyItem(at: source.appendingPathComponent(name), to: stage.appendingPathComponent(name))
         }
@@ -210,7 +217,7 @@ enum NoteFiles {
         do { return try Data(contentsOf: url) }
         catch let error as CocoaError where error.code == .fileReadNoSuchFile { return nil }
     }
-    private static func installNewFile(_ data: Data, at url: URL, privateRecord: Bool = false) throws {
+    static func installNewFile(_ data: Data, at url: URL, privateRecord: Bool = false) throws {
         let temporary = url.deletingLastPathComponent().appendingPathComponent(".inkflit-write-\(UUID())")
         defer { try? files.removeItem(at: temporary) }
         // The save record may contain previous note bodies. Set the mode

@@ -1,5 +1,5 @@
 import { Transaction } from '@codemirror/state';
-import { app, newNote } from './app.js';
+import { app, newNote, updateCachedEditor } from './app.js';
 import { deferAutoSave, persistNow } from './persistence.js';
 import { refreshNav } from './toolbar.js';
 import { removeNote } from './delete-notices.js';
@@ -15,12 +15,6 @@ function metadata(note, index) {
 
 const formatPreviews = new Map();
 const maxFormatPreviews = 16;
-
-function updateCachedEditor(cached, spec) {
-  const transaction = cached.state.update(spec);
-  cached.state = transaction.state;
-  cached.scroll = cached.scroll?.map(transaction.changes);
-}
 
 async function previewFormatting(state, note) {
   const before = note.content;
