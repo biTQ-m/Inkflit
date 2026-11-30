@@ -5,7 +5,7 @@ import { app, $ } from './app.js';
 import { t } from './i18n.js';
 import { isEditing } from './editor-view.js';
 import { acceptBestSnippet, backSnippetMenu, snippetMenuIsEmpty } from './snippet-completion.js';
-import { commandPalette, searchPalette } from './palettes.js';
+import { activePalette } from './palettes.js';
 import { commandShortcut, runCommand, runShortcut } from './commands.js';
 import { blockMenuOpen, trySlash, handleBlockMenuKey } from './block-menu.js';
 import { languageMenuOpen, handleLanguageMenuKey } from './language-menu.js';
@@ -46,12 +46,12 @@ function vimEscapeToHide() {
   escapeTimer = setTimeout(clearEscapeHint, escapeInterval);
 }
 
-// ⌘⇧P and ⌘⇧F toggle their palette from anywhere, switching away from the other one.
+// Palette shortcuts toggle their panel from anywhere, switching away from any open panel.
 // An open palette handles its own keys; editor tools at the cursor (⌘L, ⌘O)
 // close it instead of being swallowed. Returns true when the key is done.
 function palettesKey(event) {
   if (runShortcut(event, 'palette')) { consume(event); return true; }
-  const palette = commandPalette.open ? commandPalette : searchPalette.open ? searchPalette : null;
+  const palette = activePalette();
   if (!palette) return false;
   if (palette.handleKey(event)) { consume(event); return true; }
   if (commandShortcut(event, 'before-menu')?.closePalette) { palette.close(); return false; }

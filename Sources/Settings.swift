@@ -283,7 +283,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     private let backupMode = NSPopUpButton(frame: .zero, pullsDown: false)
     private let backupCount = NSTextField(string: String(NoteFiles.defaultBackupLimit))
     private let backupMessage = NSTextField(wrappingLabelWithString: L("settings.automaticBackupsHint"))
-    var restoreNote: ((Data) -> Void)?
+    var restoreNote: ((URL, Data) -> Void)?
     var loadSnippets: (() throws -> [UserSnippet])?
     var saveSnippets: (([UserSnippet]) -> String?)?
     var loadPlaceholders: ((@escaping ([[String: Any]]) -> Void) -> Void)? {
@@ -1078,7 +1078,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
             guard path.hasPrefix(root), file.pathExtension.lowercased() == "md", let data = try? Data(contentsOf: file), String(data: data, encoding: .utf8) != nil else {
                 self.backupMessage.stringValue = L("error.chooseRecoveryMarkdown"); return
             }
-            self.restoreNote?(data)
+            self.restoreNote?(URL(fileURLWithPath: path), data)
         }
     }
     // Entry points for the command palette.

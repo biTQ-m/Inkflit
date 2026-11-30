@@ -528,11 +528,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                 }
             }
             settingsController?.snippetPreferencesChanged = { [weak self] in self?.syncSnippetPreferences() }
-            settingsController?.restoreNote = { [weak self] data in
+            settingsController?.restoreNote = { [weak self] archive, data in
                 guard let self else { return }
-                self.web.evaluateJavaScript("window.restoreNoteBase64('\(data.base64EncodedString())')") { [weak self] _, error in
-                    if let error { self?.showError(L("error.restoreFailed") + error.localizedDescription) }
-                    else { self?.settingsController?.window?.orderOut(nil); self?.showWindow() }
+                do {
+                    let root = self.storageURL.deletingLastPathComponent().resolvingSymlinksInPath()
+                    let id = UUID().uuidString.lowercased()
+                    let content = try NoteAttachments.restore(String(decoding: data, as: UTF8.self), from: archive, noteID: id, in: root)
+                    let encoded = Data(content.utf8).base64EncodedString()
+                    self.web.evaluateJavaScript("window.restoreNoteBase64('\(encoded)', '\(id)')") { [weak self] _, error in
+                        if let error { self?.showError(L("error.restoreFailed") + error.localizedDescription) }
+                        else { self?.settingsController?.window?.orderOut(nil); self?.showWindow() }
+                    }
+                } catch {
+                    self.showError(L("error.restoreFailed") + error.localizedDescription)
                 }
             }
             settingsController?.generateOnboarding = { [weak self] completion in
@@ -696,10 +704,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         hideGeneration += 1; hidePending = true; let request = hideGeneration
         requestFlush { [weak self] success, _ in
             guard let self, self.hideGeneration == request else { return }
-            if !success { self.showWindow(); return }
+            // Hiding keeps the WebView, pending save and backoff alive.
             self.web.evaluateJavaScript("window.prepareToHide?.()") { [weak self] _, error in
                 guard let self, self.hideGeneration == request else { return }
-                if let error { self.showError(L("error.saveFailedDetail") + error.localizedDescription); self.showWindow(); return }
+                if let error, success { self.showError(L("error.saveFailedDetail") + error.localizedDescription) }
                 self.hidePending = false
                 guard !automatically || self.canHideAutomatically else { return }
                 self.restoreInputSource(); self.window.orderOut(nil)
@@ -1096,24 +1104,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         let root = storageURL.deletingLastPathComponent()
         switch action {
         case "import-image":
-            guard attachmentStorageIsAvailable(), let data = body["data"] as? String, let name = body["name"] as? String,
-                  let attachment = try? NoteAttachments.importImage(data, named: name, in: root) else {
+            guard let noteID = body["noteID"] as? String, attachmentStorageIsAvailable(for: noteID),
+                  let data = body["data"] as? String, let name = body["name"] as? String,
+                  let attachment = try? NoteAttachments.importImage(data, named: name, noteID: noteID, in: root) else {
                 replyHandler(nil, L("attachment.importFailed")); return
             }
             replyHandler(attachment.message, nil)
         case "choose":
-            chooseAttachments(replyHandler)
+            guard let noteID = body["noteID"] as? String, attachmentStorageIsAvailable(for: noteID) else {
+                replyHandler(nil, L("attachment.importFailed")); return
+            }
+            chooseAttachments(noteID: noteID, in: root, replyHandler)
+        case "thumbnail":
+            guard let path = body["path"] as? String else {
+                replyHandler(nil, L("attachment.openFailed")); return
+            }
+            DispatchQueue.global(qos: .userInitiated).async {
+                let preview = (try? NoteAttachments.file(path, in: root)).flatMap(NoteAttachments.hoverThumbnail)
+                DispatchQueue.main.async { replyHandler(preview, preview == nil ? L("attachment.openFailed") : nil) }
+            }
         case "open":
-            guard let filename = body["filename"] as? String, let image = body["image"] as? Bool,
-                  let url = try? NoteAttachments.file(filename, in: root) else {
+            guard let path = body["path"] as? String, let image = body["image"] as? Bool,
+                  let url = try? NoteAttachments.file(path, in: root) else {
                 replyHandler(nil, L("attachment.openFailed")); return
             }
             if image {
                 guard let screen = window.screen ?? NSScreen.main,
-                      let preview = NoteAttachments.preview(url, maxPixels: Int(max(screen.frame.width, screen.frame.height) * screen.backingScaleFactor)) else {
+                      let preview = NoteAttachments.preview(url) else {
                     replyHandler(nil, L("attachment.openFailed")); return
                 }
-                showImagePreview(preview, name: body["name"] as? String ?? filename, screen: screen)
+                showImagePreview(preview, name: body["name"] as? String ?? url.lastPathComponent, screen: screen)
             } else {
                 NSWorkspace.shared.activateFileViewerSelecting([url])
             }
@@ -1122,10 +1142,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             replyHandler(nil, L("attachment.importFailed"))
         }
     }
-    private func attachmentStorageIsAvailable() -> Bool {
-        !requireExistingStorage || FileManager.default.fileExists(atPath: storageURL.path)
+    private func attachmentStorageIsAvailable(for noteID: String) -> Bool {
+        guard !noteID.isEmpty, !requireExistingStorage || FileManager.default.fileExists(atPath: storageURL.path) else { return false }
+        let pending = pendingSave.flatMap { try? NoteFiles.decode($0.data) }
+        return (pending ?? loadedSnapshot)?.notes.contains { $0.id == noteID } ?? true
     }
-    private func chooseAttachments(_ reply: @escaping (Any?, String?) -> Void) {
+    private func chooseAttachments(noteID: String, in root: URL, _ reply: @escaping (Any?, String?) -> Void) {
         guard attachmentPicker == nil else { reply(["items": [], "failed": false], nil); return }
         let panel = NSOpenPanel()
         panel.title = L("attachment.choose")
@@ -1138,10 +1160,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             var items: [[String: Any]] = []
             var failed = false
             if result == .OK {
-                guard attachmentStorageIsAvailable() else { reply(nil, L("attachment.importFailed")); return }
-                let root = storageURL.deletingLastPathComponent()
+                guard storageURL.deletingLastPathComponent() == root, attachmentStorageIsAvailable(for: noteID) else {
+                    reply(nil, L("attachment.importFailed")); return
+                }
                 for url in panel.urls {
-                    if let attachment = try? NoteAttachments.importFile(url, in: root) { items.append(attachment.message) }
+                    if let attachment = try? NoteAttachments.importFile(url, noteID: noteID, in: root) { items.append(attachment.message) }
                     else { failed = true }
                 }
             }

@@ -1,5 +1,6 @@
 import { t, lang } from './i18n.js';
 import { app, $, nativeHandler } from './app.js';
+import { commandShortcutLabel } from './commands.js';
 
 // Tell the native side where the toolbar buttons are, so the rest of the
 // toolbar can drag the window.
@@ -42,6 +43,8 @@ export function applyToolbarLanguage() {
   for (const [id, key, shortcut] of [['previous', 'note.previous', '⌘['], ['next', 'note.next', '⌘]'], ['new', 'note.new', '⌘N'], ['delete', 'note.delete', '⌘D'], ['search', 'palette.searchNotes', '⌘⇧F']]) {
     $(id).setAttribute('aria-label', t(key)); $(id).title = t(key) + ' ' + shortcut;
   }
+  $('attachments').setAttribute('aria-label', t('attachment.list'));
+  $('attachments').title = t('attachment.list') + ' ' + commandShortcutLabel('list-attachments');
   updateWindowPinButton();
 }
 

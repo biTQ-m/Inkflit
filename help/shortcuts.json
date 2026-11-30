@@ -20,6 +20,7 @@
       "title": {"en": "Notes", "zh-Hans": "笔记", "zh-Hant": "筆記", "ja": "ノート"},
       "rows": [
         {"keys": ["⌘N"], "en": "New note at the end", "zh-Hans": "在末尾新建笔记", "zh-Hant": "在最後新增筆記", "ja": "末尾に新規ノート"},
+        {"keys": ["⌘⇧A"], "en": "List attachments in the current note", "zh-Hans": "查看当前笔记的附件", "zh-Hant": "查看目前筆記的附件", "ja": "現在のノートの添付ファイルを表示"},
         {"keys": ["⌘[", "⌘]"], "en": "Previous / next note", "zh-Hans": "上一条 / 下一条笔记", "zh-Hant": "上一則 / 下一則筆記", "ja": "前 / 次のノート"},
         {"keys": ["⌘⇧[", "⌘⇧]"], "en": "First / last note", "zh-Hans": "第一条 / 最后一条笔记", "zh-Hant": "第一則 / 最後一則筆記", "ja": "最初 / 最後のノート"},
         {"keys": ["⌘1", "⌘9"], "range": true, "en": "Jump to note 1–9", "zh-Hans": "跳到第 1–9 条笔记", "zh-Hant": "跳到第 1–9 則筆記", "ja": "1〜9 番目のノートへ移動"},
@@ -39,6 +40,8 @@
       "rows": [
         {"keys": ["⌘+", "⌘-"], "en": "Increase / decrease the editor font size (⌘= also increases it)", "zh-Hans": "增大 / 减小编辑器字号（⌘= 也可放大）", "zh-Hant": "放大 / 縮小編輯器字型（⌘= 也可放大）", "ja": "エディタの文字を拡大 / 縮小（⌘= でも拡大）"},
         {"keys": ["⌘↩"], "en": "Toggle the current checklist or Markdown task", "zh-Hans": "切换当前清单项或 Markdown 任务的完成状态", "zh-Hant": "切換目前清單項目或 Markdown 待辦的完成狀態", "ja": "現在のチェック項目または Markdown タスクの完了状態を切り替える"},
+        {"keys": ["⌘⌥A"], "en": "Choose files to attach", "zh-Hans": "选择要添加的附件", "zh-Hant": "選擇要加入的附件", "ja": "追加する添付ファイルを選択"},
+        {"keys": ["⌘⇧↩"], "en": "Open the attachment at the cursor", "zh-Hans": "打开光标处的附件", "zh-Hant": "開啟游標處的附件", "ja": "カーソル位置の添付ファイルを開く"},
         {"keys": ["⌘/"], "en": "Comment or uncomment lines", "zh-Hans": "注释或取消注释", "zh-Hant": "註解或取消註解", "ja": "行をコメント / 解除"},
         {"keys": ["⌘O", "⌘⇧O"], "en": "New line below / above the current line or block", "zh-Hans": "在当前行或块下方 / 上方插入空行", "zh-Hant": "在目前行或區塊下方 / 上方插入空行", "ja": "現在の行またはブロックの下 / 上に空行を追加"},
         {"keys": ["⌘K"], "en": "Change the current block type", "zh-Hans": "更改当前块类型", "zh-Hant": "變更目前區塊類型", "ja": "現在のブロックの種類を変更"},

@@ -77,10 +77,11 @@
   <ul>
     <li>Paste a copied image with <kbd>⌘V</kbd>, or drag image files from Finder into the editor. The vertical marker shows where the references will be inserted.</li>
     <li>Type <code>@</code> and select <b>Add Attachments…</b> (<code>@attach</code>) to choose one or more images or other files.</li>
-    <li>Click an image filename to open a transparent full-screen preview on the note's display. Press <kbd>Esc</kbd> or click the close button to return. Click any other attachment to locate it in Finder.</li>
+    <li>Each attachment appears as a single icon. Vim moves over it as one character. Click the toolbar paperclip or press <kbd>⌘⇧A</kbd> to list and filter attachments in the current note by filename. Press <kbd>⌘⌥A</kbd> to choose files and <kbd>⌘⇧↩</kbd> to open the attachment at the cursor. All three actions are also in the command palette.</li>
+    <li>Hover over an image icon for a thumbnail. Click the icon to open a full-screen preview on the note's display. The complete image fits on screen against a translucent, blurred background. Use <kbd>+</kbd> and <kbd>−</kbd> to zoom, <kbd>0</kbd> to fit, and drag to pan after zooming in. Trackpad pinch and <kbd>⌘</kbd> with the scroll wheel also zoom. Press <kbd>Esc</kbd> or click the close button to return. Click any other attachment to locate it in Finder.</li>
   </ul>
   <p>Pasted or dragged images can be up to 25 MiB each. Common formats include PNG, JPEG, GIF, HEIC, TIFF and WebP. A preview shows the primary frame of an animated image.</p>
-  <p>Inkflit copies files into <code>attachments/</code> in your notes folder. The note stores a Markdown reference such as <code>![Screenshot.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>. Undoing an insertion or deleting a note leaves the file available to backups and notes in the Trash.</p>
+  <p>Inkflit stores new files in <code>attachments/&lt;note-key&gt;/</code>. The note keeps a Markdown reference such as <code>![Screenshot.png](../attachments/bm90ZQ/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>. Deleting a note moves its attachment folder into Inkflit’s Trash alongside the Markdown file. Undo or restoring from Settings recovers the attachments with the note.</p>
   <h3>Snippets</h3>
   <p>Type <code>@</code> and a word to insert a value.</p>
   <ul>
@@ -478,7 +479,7 @@ ans / 2 =
   <ul>
     <li>Saves half a second after you stop typing, and at least every two seconds while you type.</li>
     <li>Switching notes, hiding the window or quitting saves at once.</li>
-    <li>If a save fails, the footer says so, and Inkflit will not quit until a save succeeds.</li>
+    <li>If a save fails, the footer shows the error. You can hide and reopen the window while Inkflit keeps your unsaved edits in memory and retries. Quitting requires a successful save.</li>
   </ul>
   <h3>Backups and recovery</h3>
   <ul>

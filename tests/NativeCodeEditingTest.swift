@@ -1992,8 +1992,15 @@ final class NativeCodeEditingTest {
         }
     }
     static func startFileStorage(_ app: AppDelegate) {
-        running = NativeCodeEditingTest(app); app.showWindow()
-        running?.focusNoteEditor { running?.testFileStorage() }
+        let test = NativeCodeEditingTest(app)
+        running = test
+        if ProcessInfo.processInfo.environment["INKFLIT_RECOVERY_CONFLICT_TEST"] == "1" {
+            let first = ProcessInfo.processInfo.environment["INKFLIT_RECOVERY_FIRST_LAUNCH"] == "1"
+            let ready = "Boolean(window.exportNotesJSON?.())" + (first ? " && document.getElementById('save').classList.contains('error')" : "")
+            test.waitForJavaScript(ready) { test.testRecoveryConflict() }
+        } else {
+            test.focusNoteEditor { test.testFileStorage() }
+        }
     }
     static func startAutosave(_ app: AppDelegate) {
         running = NativeCodeEditingTest(app); app.showWindow()
@@ -2513,7 +2520,6 @@ final class NativeCodeEditingTest {
         } catch { fail("recovery readback: \(error)") }
     }
     private func testFileStorage() {
-        if ProcessInfo.processInfo.environment["INKFLIT_RECOVERY_CONFLICT_TEST"] == "1" { testRecoveryConflict(); return }
         let directory = app.storageURL.deletingLastPathComponent()
         sequence([{ self.key(0, "A", "a", .shift) }, { self.key(7, "x") }, { self.key(53, "\u{1b}") }]) { [self] in
             content { [self] text in

@@ -19,7 +19,9 @@ import { initLanguageMenu } from './language-menu.js';
 import { commandShortcutLabel, runCommand } from './commands.js';
 import { installKeys } from './keys.js';
 import { installBridge } from './bridge.js';
+import { initAttachmentPalette } from './attachment-palette.js';
 
+initAttachmentPalette();
 watchToolbarRegions();
 initBlockMenu($('block-menu'), () => app.editor, commandShortcutLabel('delete-block'));
 initLanguageMenu($('language-menu'), () => app.editor);
@@ -29,6 +31,7 @@ $('delete').onclick = () => runCommand('delete-note');
 $('previous').onclick = () => runCommand('previous-note');
 $('next').onclick = () => runCommand('next-note');
 $('search').onclick = () => runCommand('find-note');
+$('attachments').onclick = () => runCommand('list-attachments');
 $('pin-window').onclick = () => {
   if (runCommand('toggle-window-pin')) app.editor.focus();
 };

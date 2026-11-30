@@ -15,6 +15,11 @@ import Darwin
         let after = NoteSnapshot(notes: [.init(id: "edited", content: "new", updated: "2"),
                                          .init(id: "added", content: "new note", updated: "2")], selected: "added")
         try NoteFiles.create(before, in: recovery)
+        let attachmentFolder = NoteFiles.attachmentFolder(recovery, key: NoteFiles.noteKey("removed"))
+        let attachmentName = "example.bin"
+        let attachmentBytes = Data("test attachment".utf8)
+        try files.createDirectory(at: attachmentFolder, withIntermediateDirectories: true)
+        try attachmentBytes.write(to: attachmentFolder.appendingPathComponent(attachmentName))
         let recoveryIndex = NoteFiles.index(recovery).path
         check(chflags(recoveryIndex, UInt32(UF_IMMUTABLE)) == 0)
         defer { _ = chflags(recoveryIndex, 0) }
@@ -26,11 +31,21 @@ import Darwin
         check(!files.fileExists(atPath: NoteFiles.noteURL(recovery, "added").path))
         let recoveryTrash = recovery.appendingPathComponent("trash").appendingPathComponent(String(NoteFiles.filename("removed").dropLast(3)))
         check(try files.contentsOfDirectory(atPath: recoveryTrash.path).isEmpty)
+        check(try Data(contentsOf: attachmentFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
         check(chflags(recoveryIndex, 0) == 0)
         try NoteFiles.save(after, directory: recovery, backupLimit: 0)
         check(try NoteFiles.read(recovery) == after)
-        check(try files.contentsOfDirectory(atPath: recoveryTrash.path).count == 1)
+        let trashItems = try files.contentsOfDirectory(at: recoveryTrash, includingPropertiesForKeys: nil)
+        check(trashItems.count == 2)
+        let archive = trashItems.first { $0.pathExtension == "md" }!
+        let archivedFolder = NoteFiles.archivedAttachmentFolder(archive)
+        check(!files.fileExists(atPath: attachmentFolder.path))
+        check(try Data(contentsOf: archivedFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
         check(!files.fileExists(atPath: NoteFiles.noteURL(recovery, "removed").path))
+        try NoteFiles.save(before, directory: recovery, backupLimit: 0)
+        check(try NoteFiles.read(recovery) == before)
+        check(try Data(contentsOf: attachmentFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
+        check(try Data(contentsOf: archivedFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
         // Recreate durable on-disk states at process interruption boundaries.
         // The journal uses the same Codable wire format, without recovery hooks.
         for scenario in ["before", "after", "index-conflict", "body-conflict", "corrupt-record"] {
@@ -45,12 +60,22 @@ import Darwin
             try files.createDirectory(at: trash, withIntermediateDirectories: true)
             let archive = trash.appendingPathComponent("\(Int64(date.timeIntervalSince1970 * 1_000_000))-\(archiveID.uuidString).md")
             try Data("keep me".utf8).write(to: archive)
+            let archivedFolder = NoteFiles.archivedAttachmentFolder(archive)
+            let liveFolder = NoteFiles.attachmentFolder(folder, key: NoteFiles.noteKey("removed"))
+            let hasAttachmentMove = ["before", "after", "body-conflict"].contains(scenario)
+            if hasAttachmentMove {
+                try files.createDirectory(at: NoteFiles.attachmentsURL(folder), withIntermediateDirectories: true)
+                try files.createDirectory(at: archivedFolder, withIntermediateDirectories: false)
+                try attachmentBytes.write(to: archivedFolder.appendingPathComponent(attachmentName))
+            }
             try Data("new".utf8).write(to: NoteFiles.noteURL(folder, "edited"))
             try Data("new note".utf8).write(to: NoteFiles.noteURL(folder, "added"))
             let record = folder.appendingPathComponent(".inkflit-save.json")
+            var deletion: [String: Any] = ["note":["id":"removed", "content":"keep me", "updated":"1"], "archiveID":archiveID.uuidString]
+            if hasAttachmentMove { deletion["moveAttachments"] = true }
             let object: [String: Any] = ["beforeIndex":beforeIndex.base64EncodedString(), "afterIndex":afterIndex.base64EncodedString(),
                 "bodies":[["id":"edited", "before":"old", "after":"new"], ["id":"added", "after":"new note"]],
-                "deletions":[["note":["id":"removed", "content":"keep me", "updated":"1"], "archiveID":archiveID.uuidString]],
+                "deletions":[deletion],
                 "date":date.timeIntervalSinceReferenceDate]
             let recordData = scenario == "corrupt-record" ? Data("broken".utf8) : try JSONSerialization.data(withJSONObject: object)
             try recordData.write(to: record)
@@ -70,16 +95,24 @@ import Darwin
                 check(recovered == before)
                 check(!files.fileExists(atPath: NoteFiles.noteURL(folder, "added").path))
                 check(!files.fileExists(atPath: archive.path))
+                check(!files.fileExists(atPath: archivedFolder.path))
+                check(try Data(contentsOf: liveFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
             } else if scenario == "after" {
                 check(recovered == after)
                 check(!files.fileExists(atPath: NoteFiles.noteURL(folder, "removed").path))
                 check(try String(contentsOf: archive, encoding: .utf8) == "keep me")
+                check(!files.fileExists(atPath: liveFolder.path))
+                check(try Data(contentsOf: archivedFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
             } else {
                 check(warnings.count == 1)
                 check(try Data(contentsOf: warnings[0]) == recordData)
                 check(try Data(contentsOf: NoteFiles.index(folder)) == diskIndex)
                 check(try String(contentsOf: NoteFiles.noteURL(folder, "edited"), encoding: .utf8) == "new")
                 check(files.fileExists(atPath: archive.path))
+                if hasAttachmentMove {
+                    check(!files.fileExists(atPath: liveFolder.path))
+                    check(try Data(contentsOf: archivedFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
+                }
                 check(try String(contentsOf: NoteFiles.noteURL(folder, "added"), encoding: .utf8) == (scenario == "body-conflict" ? "external" : "new note"))
             }
             NoteFiles.onRecoveryConflict = nil

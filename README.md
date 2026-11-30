@@ -119,7 +119,7 @@ Markdown checkboxes (`[ ]`, `[x]`, `- [ ]`) are clickable in the editor; their s
 
 ## Images and attachments
 
-Paste a copied image with `⌘V`, or drag image files into the editor and drop them at the insertion marker. Type `@` and select **Add Attachments…** (`@attach`) to choose images or any regular file. The note shows clickable filenames and saves the original files in `attachments/` alongside `notes/`. Click an image for a transparent full-screen preview and press `Esc` to close it. Other files are revealed in Finder.
+Paste a copied image with `⌘V`, or drag image files into the editor and drop them at the insertion marker. Type `@` and select **Add Attachments…** (`@attach`) to choose images or any regular file. The editor shows each attachment as a single icon. Vim moves across it as one character, and the note keeps the original Markdown reference. The toolbar paperclip or `⌘⇧A` lists the current note’s attachments by filename. Press `⌘⌥A` to add files and `⌘⇧↩` to open the attachment at the cursor. New files are saved in `attachments/<note-key>/` alongside `notes/`. Deleting a note moves its attachment folder into Inkflit’s Trash with the note. Undo and Settings restores bring the attachments back. Hover over an image icon for a thumbnail. Click it for a full-screen preview with a translucent, blurred background. Use `+` and `−` to zoom, drag to pan, and press `0` to fit the whole image or `Esc` to return. Other files are revealed in Finder.
 
 ## Search and automation
 

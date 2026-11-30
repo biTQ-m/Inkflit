@@ -5,9 +5,9 @@ import { nudgePageEdge } from './page-slide.js';
 
 // Notes are ordered like pages: the first is the oldest, new notes go last.
 export function select(id, direction = 0) { if (!app.state || app.state.selected === id) return; changeEditor(id, direction); persist(true); }
-export function createNote(content = '') {
+export function createNote(content = '', id) {
   if (!app.state) return;
-  const note = newNote(content);
+  const note = newNote(content, id);
   app.state.notes.push(note);
   changeEditor(note.id);
   persist(true);

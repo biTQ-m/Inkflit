@@ -16,7 +16,7 @@ export const nextWindowPinMode = () => windowPinModes[(windowPinModes.indexOf(ap
 
 export const $ = id => document.getElementById(id);
 export const current = () => app.state.notes.find(note => note.id === app.state.selected);
-export const newNote = (content = '') => { const now = new Date().toISOString(); return { id: crypto.randomUUID(), content, created: now, updated: now }; };
+export const newNote = (content = '', id = crypto.randomUUID()) => { const now = new Date().toISOString(); return { id, content, created: now, updated: now }; };
 
 export function updateCachedEditor(cached, spec) {
   const transaction = cached.state.update(spec);

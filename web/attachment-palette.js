@@ -1,0 +1,35 @@
+import { app, $ } from './app.js';
+import { attachmentIcon, hasAttachments, noteAttachments, openAttachment } from './attachments.js';
+import { t } from './i18n.js';
+import { createPalette } from './palette.js';
+
+export let attachmentPalette;
+
+export function initAttachmentPalette() {
+  attachmentPalette = createPalette({
+    id: 'attachment',
+    rows: query => {
+      if (!app.editor) return [];
+      const search = query.trim().toLocaleLowerCase();
+      return noteAttachments(app.editor.state).filter(item => item.name.toLocaleLowerCase().includes(search));
+    },
+    renderRow: (row, item) => {
+      row.classList.add('attachment-row');
+      row.title = item.name;
+      const title = document.createElement('span');
+      title.className = 'palette-row-title';
+      title.textContent = item.name;
+      row.append(attachmentIcon(item.image), title);
+    },
+    empty: () => t('attachment.noMatch'),
+    choose: openAttachment,
+    closed: () => app.editor?.focus()
+  });
+}
+
+export function refreshAttachments(state) {
+  const available = !!state && hasAttachments(state);
+  $('attachments').hidden = !available;
+  if (!available) attachmentPalette.close();
+  else if (attachmentPalette.open) attachmentPalette.render();
+}

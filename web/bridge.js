@@ -5,7 +5,7 @@ import { loadNoteSnapshot, setVimEnabled, refreshBlockResults, prepareToHide } f
 import { applyToolbarLanguage, updateWindowPinButton } from './toolbar.js';
 import { addGuideNotes, createNote, select } from './notes.js';
 import { updateDeleteNotices } from './delete-notices.js';
-import { applyPaletteLanguage, commandPalette, openCommands, openSearch, searchPalette, setCommandHistory, setCommandState } from './palettes.js';
+import { activePalette, applyPaletteLanguage, commandPalette, openCommands, openSearch, setCommandHistory, setCommandState } from './palettes.js';
 import { notesOperation } from './automation.js';
 import { setUserSnippets, setSnippetPreferences, settingsSnippetControls, settingsSnippetPlaceholders } from './snippet-completion.js';
 import { closeBlockMenu } from './block-menu.js';
@@ -72,15 +72,15 @@ export function installBridge() {
     inkflitSelectNote: (id, reveal = false) => {
       if (!app.state?.notes.some(note => note.id === id)) return false;
       if (reveal) {
-        commandPalette.close(); searchPalette.close(); closeBlockMenu(); closeLanguageMenu();
+        activePalette()?.close(); closeBlockMenu(); closeLanguageMenu();
       }
       select(id);
       return true;
     },
     // A note restored from backups or the Trash goes last.
-    restoreNoteBase64: value => {
+    restoreNoteBase64: (value, id) => {
       if (!app.state) throw new Error('No note state');
-      createNote(decodeBase64(value));
+      createNote(decodeBase64(value), id);
     },
     // Regenerated guide notes go first and open the welcome note.
     addOnboardingNotesBase64: value => {

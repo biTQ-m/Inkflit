@@ -8,11 +8,12 @@ import { formatCurrentNote } from './note-format.js';
 import { showToast } from './toast.js';
 import { codeThemes } from './code-themes.js';
 import { uiThemes } from './ui-themes.js';
-import { blockMenuOpen, currentBlockScope, openInsertBlockMenu, canInsertBlock, deleteCurrentBlock, openCurrentBlockMenu, planAdjacentBlockLine, planAdjacentTextLine } from './block-menu.js';
+import { blockMenuOpen, closeBlockMenu, currentBlockScope, openInsertBlockMenu, canInsertBlock, deleteCurrentBlock, openCurrentBlockMenu, planAdjacentBlockLine, planAdjacentTextLine } from './block-menu.js';
 import { closeLanguageMenu, languageMenuOpen, openCurrentLanguageMenu, currentLanguageScope } from './language-menu.js';
 import { scopeAt } from './features.js';
 import { commentChanges, blockCodeCommentChanges, isCodeAt, selectedLines } from './comments.js';
 import { planTaskToggle } from './tasks.js';
+import { attachmentUnderCursor, canChooseAttachments, chooseAttachments, hasAttachments, openAttachment } from './attachments.js';
 
 let commandState = {};
 export function updateCommandState(value) { commandState = value && typeof value === 'object' ? value : {}; }
@@ -41,6 +42,8 @@ const editorCommands = [
   { id: 'new-note', label: 'note.new', group: note, aliases: ['new create note'], key: 'n', repeat: true, run: () => createNote() },
   { id: 'find-note', label: 'palette.searchNotes', group: note, aliases: ['search find note'],
     key: 'f', shift: true, phase: 'palette', run: () => paletteActions?.toggleSearch() },
+  { id: 'list-attachments', label: 'attachment.list', group: note, aliases: ['list note attachments', '附件列表', '添付ファイル一覧'],
+    key: 'a', shift: true, phase: 'palette', when: editor => hasAttachments(editor.state), run: () => paletteActions?.toggleAttachments() },
   { id: 'previous-note', label: 'note.previous', group: note, aliases: ['previous note'], key: '[', repeat: true, run: () => navigate(-1) },
   { id: 'next-note', label: 'note.next', group: note, aliases: ['next note'], key: ']', repeat: true, run: () => navigate(1) },
   { id: 'first-note', label: 'note.first', group: note, aliases: ['first note top start'], key: '[', code: 'BracketLeft', shift: true, run: () => selectFirst() },
@@ -51,6 +54,18 @@ const editorCommands = [
     if (changed !== undefined) showToast(changed ? 'toast.noteFormatted' : 'toast.noFormattingChanges');
   } },
   { id: 'delete-note', label: 'note.delete', group: note, aliases: ['delete current note trash'], key: 'd', repeat: true, run: () => deleteNote() },
+  { id: 'add-attachments', label: 'attachment.choose', group: edit, aliases: ['add attachments', 'insert image', '添加图片', '插入圖片'],
+    key: 'a', code: 'KeyA', alt: true, phase: 'palette', when: canChooseAttachments, run: editor => {
+      paletteActions?.close();
+      closeBlockMenu();
+      closeLanguageMenu();
+      chooseAttachments(editor);
+    } },
+  { id: 'open-attachment', label: 'attachment.open', group: edit, aliases: ['open attachment at cursor', 'preview current image', '打开图片', '預覽圖片'],
+    key: 'enter', shift: true, phase: 'palette', when: editor => !!attachmentUnderCursor(editor.state), run: editor => {
+      paletteActions?.close();
+      openAttachment(attachmentUnderCursor(editor.state).widget);
+    } },
   { id: 'insert-block', label: 'palette.insertBlock', group: edit, aliases: ['insert new feature block'], when: canInsertBlock, run: openInsertBlockMenu },
   { id: 'change-block', label: 'palette.changeBlockType', group: edit, aliases: ['change feature block type convert'], key: 'k', phase: 'before-menu', keyboardWhen: focused, when: editor => !!currentBlockScope(editor.state), run: editor => {
     if (!openCurrentBlockMenu(editor)) return false;
@@ -211,23 +226,23 @@ const settingsCommands = [
 
 const definitions = [...editorCommands, ...nativeCommands, ...settingsCommands];
 const byId = new Map(definitions.map(command => [command.id, command]));
-const bindingKey = (phase, shift, key) => `${phase}:${shift ? 'shift' : 'plain'}:${key}`;
+const bindingKey = (phase, alt, shift, key) => `${phase}:${alt ? 'alt' : ''}:${shift ? 'shift' : ''}:${key}`;
 const bindings = new Map(editorCommands.filter(command => command.key).flatMap(command => {
   const keys = [{ key: command.code || command.key, shift: command.shift }, ...(command.alternateKeys || [])];
-  return keys.map(({ key, shift }) => [bindingKey(command.phase || 'main', shift, key), command]);
+  return keys.map(({ key, shift }) => [bindingKey(command.phase || 'main', command.alt, shift, key), command]);
 }));
 
 // Prefer an explicit physical key when a layout changes the shifted character.
 export function commandShortcut(event, phase) {
-  if (!event.metaKey || event.ctrlKey || event.altKey) return null;
-  return bindings.get(bindingKey(phase, event.shiftKey, event.code))
-    ?? bindings.get(bindingKey(phase, event.shiftKey, event.key.toLowerCase())) ?? null;
+  if (!event.metaKey || event.ctrlKey) return null;
+  return bindings.get(bindingKey(phase, event.altKey, event.shiftKey, event.code))
+    ?? bindings.get(bindingKey(phase, event.altKey, event.shiftKey, event.key.toLowerCase())) ?? null;
 }
 
 function shortcutLabel(command) {
   if (command.nativeShortcut) return commandState[`${command.id}-shortcut`] || '';
   if (!command.key) return '';
-  return `⌘${command.shift ? '⇧' : ''}${command.key === 'enter' ? '↩' : command.key.toUpperCase()}`;
+  return `⌘${command.alt ? '⌥' : ''}${command.shift ? '⇧' : ''}${command.key === 'enter' ? '↩' : command.key.toUpperCase()}`;
 }
 export function commandShortcutLabel(id) { return shortcutLabel(byId.get(id)); }
 

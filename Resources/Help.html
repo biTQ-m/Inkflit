@@ -188,6 +188,7 @@
 <tr class="group"><td colspan="2">Notes</td></tr>
 <tr data-command="new-note"><td><code>new note</code></td><td>New note</td></tr>
 <tr data-command="find-note"><td><code>search note</code></td><td>Search Notes</td></tr>
+<tr data-command="list-attachments"><td><code>list note attachments</code></td><td>Note Attachments</td></tr>
 <tr data-command="previous-note"><td><code>previous note</code></td><td>Previous note</td></tr>
 <tr data-command="next-note"><td><code>next note</code></td><td>Next note</td></tr>
 <tr data-command="first-note"><td><code>first note</code></td><td>First note</td></tr>
@@ -196,6 +197,8 @@
 <tr data-command="delete-note"><td><code>delete current note</code></td><td>Delete note</td></tr>
 <tr data-command="restore-last-note"><td><code>undo deleted note</code></td><td>Restore last deleted note</td></tr>
 <tr class="group"><td colspan="2">Edit</td></tr>
+<tr data-command="add-attachments"><td><code>add attachments</code></td><td>Add Attachments…</td></tr>
+<tr data-command="open-attachment"><td><code>open attachment at cursor</code></td><td>Open Attachment at Cursor</td></tr>
 <tr data-command="insert-block"><td><code>insert block</code></td><td>Insert feature block</td></tr>
 <tr data-command="change-block"><td><code>change block type</code></td><td>Change block type</td></tr>
 <tr data-command="delete-block"><td><code>delete block</code></td><td>Delete current block</td></tr>
@@ -259,10 +262,11 @@
   <ul>
     <li>Paste a copied image with <kbd>⌘V</kbd>, or drag image files from Finder into the editor. The vertical marker shows where the references will be inserted.</li>
     <li>Type <code>@</code> and select <b>Add Attachments…</b> (<code>@attach</code>) to choose one or more images or other files.</li>
-    <li>Click an image filename to open a transparent full-screen preview on the note's display. Press <kbd>Esc</kbd> or click the close button to return. Click any other attachment to locate it in Finder.</li>
+    <li>Each attachment appears as a single icon. Vim moves over it as one character. Click the toolbar paperclip or press <kbd>⌘⇧A</kbd> to list and filter attachments in the current note by filename. Press <kbd>⌘⌥A</kbd> to choose files and <kbd>⌘⇧↩</kbd> to open the attachment at the cursor. All three actions are also in the command palette.</li>
+    <li>Hover over an image icon for a thumbnail. Click the icon to open a full-screen preview on the note's display. The complete image fits on screen against a translucent, blurred background. Use <kbd>+</kbd> and <kbd>−</kbd> to zoom, <kbd>0</kbd> to fit, and drag to pan after zooming in. Trackpad pinch and <kbd>⌘</kbd> with the scroll wheel also zoom. Press <kbd>Esc</kbd> or click the close button to return. Click any other attachment to locate it in Finder.</li>
   </ul>
   <p>Pasted or dragged images can be up to 25 MiB each. Common formats include PNG, JPEG, GIF, HEIC, TIFF and WebP. A preview shows the primary frame of an animated image.</p>
-  <p>Inkflit copies files into <code>attachments/</code> in your notes folder. The note stores a Markdown reference such as <code>![Screenshot.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>. Undoing an insertion or deleting a note leaves the file available to backups and notes in the Trash.</p>
+  <p>Inkflit stores new files in <code>attachments/&lt;note-key&gt;/</code>. The note keeps a Markdown reference such as <code>![Screenshot.png](../attachments/bm90ZQ/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>. Deleting a note moves its attachment folder into Inkflit’s Trash alongside the Markdown file. Undo or restoring from Settings recovers the attachments with the note.</p>
   <h3>Snippets</h3>
   <p>Type <code>@</code> and a word to insert a value.</p>
   <ul>
@@ -645,7 +649,7 @@ ans / 2 =
 <section id="shortcuts">
   <h2>Keyboard shortcuts</h2>
   <p>The global shortcut works from any app and can be changed in Settings. The others work while the note window is active.</p>
-  <table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody><tr class="group"><td colspan="2">Window</td></tr><tr><td><kbd>⌃⌥Space</kbd></td><td>Show or hide Inkflit from any app (default; change it in Settings)</td></tr><tr><td><kbd>Esc</kbd></td><td>Hide an unpinned window. In Vim Normal mode, press twice by default.</td></tr><tr><td><kbd>⌘W</kbd></td><td>Close the note window, including when pinned</td></tr><tr><td><kbd>⌘⇧T</kbd></td><td>Cycle Normal, Keep Open, and Always on Top</td></tr><tr><td><kbd>⌘,</kbd></td><td>Open Settings</td></tr><tr class="group"><td colspan="2">Notes</td></tr><tr><td><kbd>⌘N</kbd></td><td>New note at the end</td></tr><tr><td><kbd>⌘[</kbd> / <kbd>⌘]</kbd></td><td>Previous / next note</td></tr><tr><td><kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd></td><td>First / last note</td></tr><tr><td><kbd>⌘1</kbd>–<kbd>⌘9</kbd></td><td>Jump to note 1–9</td></tr><tr><td><kbd>⌘D</kbd></td><td>Delete the current note</td></tr><tr><td><kbd>⌘U</kbd></td><td>Restore the last deleted note (within 12 seconds)</td></tr><tr class="group"><td colspan="2">Search and commands</td></tr><tr><td><kbd>⌘⇧F</kbd></td><td>Search notes</td></tr><tr><td><kbd>⌘⇧P</kbd></td><td>Command palette</td></tr><tr class="group"><td colspan="2">Editing</td></tr><tr><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>Increase / decrease the editor font size (⌘= also increases it)</td></tr><tr><td><kbd>⌘↩</kbd></td><td>Toggle the current checklist or Markdown task</td></tr><tr><td><kbd>⌘/</kbd></td><td>Comment or uncomment lines</td></tr><tr><td><kbd>⌘O</kbd> / <kbd>⌘⇧O</kbd></td><td>New line below / above the current line or block</td></tr><tr><td><kbd>⌘K</kbd></td><td>Change the current block type</td></tr><tr><td><kbd>⌘⇧D</kbd></td><td>Delete the current block</td></tr><tr><td><kbd>⌘L</kbd></td><td>Choose the code block language</td></tr><tr><td><kbd>⌘C</kbd></td><td>Copy the whole code block when nothing is selected</td></tr><tr><td><kbd>==</kbd></td><td>Auto-indent in Vim Normal mode. Code uses language rules and the code indentation setting, and checklists follow their levels.</td></tr><tr><td><kbd>&gt;&gt;</kbd> / <kbd>&lt;&lt;</kbd></td><td>Shift indentation in Vim Normal mode. Checklist descendants move with their parent.</td></tr><tr><td><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>Undo / redo (with Vim off)</td></tr></tbody></table>
+  <table><thead><tr><th>Keys</th><th>Action</th></tr></thead><tbody><tr class="group"><td colspan="2">Window</td></tr><tr><td><kbd>⌃⌥Space</kbd></td><td>Show or hide Inkflit from any app (default; change it in Settings)</td></tr><tr><td><kbd>Esc</kbd></td><td>Hide an unpinned window. In Vim Normal mode, press twice by default.</td></tr><tr><td><kbd>⌘W</kbd></td><td>Close the note window, including when pinned</td></tr><tr><td><kbd>⌘⇧T</kbd></td><td>Cycle Normal, Keep Open, and Always on Top</td></tr><tr><td><kbd>⌘,</kbd></td><td>Open Settings</td></tr><tr class="group"><td colspan="2">Notes</td></tr><tr><td><kbd>⌘N</kbd></td><td>New note at the end</td></tr><tr><td><kbd>⌘⇧A</kbd></td><td>List attachments in the current note</td></tr><tr><td><kbd>⌘[</kbd> / <kbd>⌘]</kbd></td><td>Previous / next note</td></tr><tr><td><kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd></td><td>First / last note</td></tr><tr><td><kbd>⌘1</kbd>–<kbd>⌘9</kbd></td><td>Jump to note 1–9</td></tr><tr><td><kbd>⌘D</kbd></td><td>Delete the current note</td></tr><tr><td><kbd>⌘U</kbd></td><td>Restore the last deleted note (within 12 seconds)</td></tr><tr class="group"><td colspan="2">Search and commands</td></tr><tr><td><kbd>⌘⇧F</kbd></td><td>Search notes</td></tr><tr><td><kbd>⌘⇧P</kbd></td><td>Command palette</td></tr><tr class="group"><td colspan="2">Editing</td></tr><tr><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>Increase / decrease the editor font size (⌘= also increases it)</td></tr><tr><td><kbd>⌘↩</kbd></td><td>Toggle the current checklist or Markdown task</td></tr><tr><td><kbd>⌘⌥A</kbd></td><td>Choose files to attach</td></tr><tr><td><kbd>⌘⇧↩</kbd></td><td>Open the attachment at the cursor</td></tr><tr><td><kbd>⌘/</kbd></td><td>Comment or uncomment lines</td></tr><tr><td><kbd>⌘O</kbd> / <kbd>⌘⇧O</kbd></td><td>New line below / above the current line or block</td></tr><tr><td><kbd>⌘K</kbd></td><td>Change the current block type</td></tr><tr><td><kbd>⌘⇧D</kbd></td><td>Delete the current block</td></tr><tr><td><kbd>⌘L</kbd></td><td>Choose the code block language</td></tr><tr><td><kbd>⌘C</kbd></td><td>Copy the whole code block when nothing is selected</td></tr><tr><td><kbd>==</kbd></td><td>Auto-indent in Vim Normal mode. Code uses language rules and the code indentation setting, and checklists follow their levels.</td></tr><tr><td><kbd>&gt;&gt;</kbd> / <kbd>&lt;&lt;</kbd></td><td>Shift indentation in Vim Normal mode. Checklist descendants move with their parent.</td></tr><tr><td><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>Undo / redo (with Vim off)</td></tr></tbody></table>
 </section>
 
 <section id="data">
@@ -660,7 +664,7 @@ ans / 2 =
   <ul>
     <li>Saves half a second after you stop typing, and at least every two seconds while you type.</li>
     <li>Switching notes, hiding the window or quitting saves at once.</li>
-    <li>If a save fails, the footer says so, and Inkflit will not quit until a save succeeds.</li>
+    <li>If a save fails, the footer shows the error. You can hide and reopen the window while Inkflit keeps your unsaved edits in memory and retries. Quitting requires a successful save.</li>
   </ul>
   <h3>Backups and recovery</h3>
   <ul>
@@ -780,6 +784,7 @@ open 'inkflit://note/get?index=1'</code></pre>
 <tr class="group"><td colspan="2">笔记</td></tr>
 <tr data-command="new-note"><td><code>new note</code></td><td>新建笔记</td></tr>
 <tr data-command="find-note"><td><code>search note</code></td><td>搜索笔记</td></tr>
+<tr data-command="list-attachments"><td><code>list note attachments</code></td><td>查看笔记附件</td></tr>
 <tr data-command="previous-note"><td><code>previous note</code></td><td>上一条笔记</td></tr>
 <tr data-command="next-note"><td><code>next note</code></td><td>下一条笔记</td></tr>
 <tr data-command="first-note"><td><code>first note</code></td><td>第一条笔记</td></tr>
@@ -788,6 +793,8 @@ open 'inkflit://note/get?index=1'</code></pre>
 <tr data-command="delete-note"><td><code>delete current note</code></td><td>删除笔记</td></tr>
 <tr data-command="restore-last-note"><td><code>undo deleted note</code></td><td>恢复最近删除的笔记</td></tr>
 <tr class="group"><td colspan="2">编辑</td></tr>
+<tr data-command="add-attachments"><td><code>add attachments</code></td><td>添加附件…</td></tr>
+<tr data-command="open-attachment"><td><code>open attachment at cursor</code></td><td>打开光标处的附件</td></tr>
 <tr data-command="insert-block"><td><code>insert block</code></td><td>插入功能块</td></tr>
 <tr data-command="change-block"><td><code>change block type</code></td><td>更改功能块类型</td></tr>
 <tr data-command="delete-block"><td><code>delete block</code></td><td>删除当前功能块</td></tr>
@@ -851,10 +858,11 @@ open 'inkflit://note/get?index=1'</code></pre>
   <ul>
     <li>复制图片后按 <kbd>⌘V</kbd> 粘贴，也可以把图片文件从 Finder 拖进编辑器。拖动时的竖线标出松手后的插入位置。</li>
     <li>输入 <code>@</code>，选择「添加附件…」（<code>@attach</code>），可以一次选择多张图片或其他文件。</li>
-    <li>点击图片文件名，在笔记所在的显示器上打开透明背景的全屏预览。按 <kbd>Esc</kbd> 或点击关闭按钮返回笔记。点击其他附件会在 Finder 中定位文件。</li>
+    <li>正文里每个附件用一个图标表示，Vim 光标会把它当作一个字符。点击工具栏回形针或按 <kbd>⌘⇧A</kbd>，可查看当前笔记的附件列表并按文件名筛选。按 <kbd>⌘⌥A</kbd> 添加附件，按 <kbd>⌘⇧↩</kbd> 打开光标处的附件。这三个操作也可从命令面板执行。</li>
+    <li>鼠标悬停在图片图标上会显示缩略图。点击图标，在笔记所在的显示器全屏预览，半透明模糊背景上会显示完整图片。用 <kbd>+</kbd> 和 <kbd>−</kbd> 缩放，按 <kbd>0</kbd> 恢复适屏，放大后可拖动图片。触控板捏合或按住 <kbd>⌘</kbd> 滚动也可缩放。按 <kbd>Esc</kbd> 或点击关闭按钮返回笔记。点击其他附件会在 Finder 中定位文件。</li>
   </ul>
   <p>粘贴或拖入的图片单张上限为 25 MiB。常见格式包括 PNG、JPEG、GIF、HEIC、TIFF 和 WebP。动图预览显示主帧。</p>
-  <p>文件会复制到笔记目录下的 <code>attachments/</code>。正文保存 Markdown 引用，例如 <code>![截图.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>。撤销插入或删除笔记后，附件文件仍会保留，备份和回收站里的笔记可以继续引用。</p>
+  <p>新文件保存到对应笔记的 <code>attachments/&lt;笔记目录名&gt;/</code>。正文保存 Markdown 引用，例如 <code>![截图.png](../attachments/bm90ZQ/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>。删除笔记时，附件文件夹与 Markdown 正文一同进入 Inkflit 回收站。撤销删除或从设置恢复笔记时，附件也会恢复。</p>
   <h3>片段</h3>
   <p>输入 <code>@</code> 加一个词，插入常用值。</p>
   <ul>
@@ -1237,7 +1245,7 @@ ans / 2 =
 <section id="shortcuts">
   <h2>快捷键</h2>
   <p>全局快捷键在任何应用里都能用，可以在设置中更改。其他快捷键在笔记窗口激活时可用。</p>
-  <table><thead><tr><th>按键</th><th>操作</th></tr></thead><tbody><tr class="group"><td colspan="2">窗口</td></tr><tr><td><kbd>⌃⌥Space</kbd></td><td>在任意应用中显示或隐藏 Inkflit（默认快捷键，可在设置中更改）</td></tr><tr><td><kbd>Esc</kbd></td><td>收起未固定的窗口（Vim Normal 模式下默认连按两次）</td></tr><tr><td><kbd>⌘W</kbd></td><td>收起笔记窗口，固定时也可用</td></tr><tr><td><kbd>⌘⇧T</kbd></td><td>循环切换普通、保持打开和置顶</td></tr><tr><td><kbd>⌘,</kbd></td><td>打开设置</td></tr><tr class="group"><td colspan="2">笔记</td></tr><tr><td><kbd>⌘N</kbd></td><td>在末尾新建笔记</td></tr><tr><td><kbd>⌘[</kbd> / <kbd>⌘]</kbd></td><td>上一条 / 下一条笔记</td></tr><tr><td><kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd></td><td>第一条 / 最后一条笔记</td></tr><tr><td><kbd>⌘1</kbd>–<kbd>⌘9</kbd></td><td>跳到第 1–9 条笔记</td></tr><tr><td><kbd>⌘D</kbd></td><td>删除当前笔记</td></tr><tr><td><kbd>⌘U</kbd></td><td>恢复刚删除的笔记（12 秒内）</td></tr><tr class="group"><td colspan="2">搜索与命令</td></tr><tr><td><kbd>⌘⇧F</kbd></td><td>搜索笔记</td></tr><tr><td><kbd>⌘⇧P</kbd></td><td>命令面板</td></tr><tr class="group"><td colspan="2">编辑</td></tr><tr><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>增大 / 减小编辑器字号（⌘= 也可放大）</td></tr><tr><td><kbd>⌘↩</kbd></td><td>切换当前清单项或 Markdown 任务的完成状态</td></tr><tr><td><kbd>⌘/</kbd></td><td>注释或取消注释</td></tr><tr><td><kbd>⌘O</kbd> / <kbd>⌘⇧O</kbd></td><td>在当前行或块下方 / 上方插入空行</td></tr><tr><td><kbd>⌘K</kbd></td><td>更改当前块类型</td></tr><tr><td><kbd>⌘⇧D</kbd></td><td>删除当前块</td></tr><tr><td><kbd>⌘L</kbd></td><td>选择代码块语言</td></tr><tr><td><kbd>⌘C</kbd></td><td>未选中内容时复制整个代码块</td></tr><tr><td><kbd>==</kbd></td><td>在 Vim Normal 模式下自动缩进。代码遵循语言规则和缩进设置，清单按层级调整。</td></tr><tr><td><kbd>&gt;&gt;</kbd> / <kbd>&lt;&lt;</kbd></td><td>在 Vim Normal 模式下缩进或反缩进。清单子项随父项一起移动。</td></tr><tr><td><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>撤销 / 重做（关闭 Vim 时）</td></tr></tbody></table>
+  <table><thead><tr><th>按键</th><th>操作</th></tr></thead><tbody><tr class="group"><td colspan="2">窗口</td></tr><tr><td><kbd>⌃⌥Space</kbd></td><td>在任意应用中显示或隐藏 Inkflit（默认快捷键，可在设置中更改）</td></tr><tr><td><kbd>Esc</kbd></td><td>收起未固定的窗口（Vim Normal 模式下默认连按两次）</td></tr><tr><td><kbd>⌘W</kbd></td><td>收起笔记窗口，固定时也可用</td></tr><tr><td><kbd>⌘⇧T</kbd></td><td>循环切换普通、保持打开和置顶</td></tr><tr><td><kbd>⌘,</kbd></td><td>打开设置</td></tr><tr class="group"><td colspan="2">笔记</td></tr><tr><td><kbd>⌘N</kbd></td><td>在末尾新建笔记</td></tr><tr><td><kbd>⌘⇧A</kbd></td><td>查看当前笔记的附件</td></tr><tr><td><kbd>⌘[</kbd> / <kbd>⌘]</kbd></td><td>上一条 / 下一条笔记</td></tr><tr><td><kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd></td><td>第一条 / 最后一条笔记</td></tr><tr><td><kbd>⌘1</kbd>–<kbd>⌘9</kbd></td><td>跳到第 1–9 条笔记</td></tr><tr><td><kbd>⌘D</kbd></td><td>删除当前笔记</td></tr><tr><td><kbd>⌘U</kbd></td><td>恢复刚删除的笔记（12 秒内）</td></tr><tr class="group"><td colspan="2">搜索与命令</td></tr><tr><td><kbd>⌘⇧F</kbd></td><td>搜索笔记</td></tr><tr><td><kbd>⌘⇧P</kbd></td><td>命令面板</td></tr><tr class="group"><td colspan="2">编辑</td></tr><tr><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>增大 / 减小编辑器字号（⌘= 也可放大）</td></tr><tr><td><kbd>⌘↩</kbd></td><td>切换当前清单项或 Markdown 任务的完成状态</td></tr><tr><td><kbd>⌘⌥A</kbd></td><td>选择要添加的附件</td></tr><tr><td><kbd>⌘⇧↩</kbd></td><td>打开光标处的附件</td></tr><tr><td><kbd>⌘/</kbd></td><td>注释或取消注释</td></tr><tr><td><kbd>⌘O</kbd> / <kbd>⌘⇧O</kbd></td><td>在当前行或块下方 / 上方插入空行</td></tr><tr><td><kbd>⌘K</kbd></td><td>更改当前块类型</td></tr><tr><td><kbd>⌘⇧D</kbd></td><td>删除当前块</td></tr><tr><td><kbd>⌘L</kbd></td><td>选择代码块语言</td></tr><tr><td><kbd>⌘C</kbd></td><td>未选中内容时复制整个代码块</td></tr><tr><td><kbd>==</kbd></td><td>在 Vim Normal 模式下自动缩进。代码遵循语言规则和缩进设置，清单按层级调整。</td></tr><tr><td><kbd>&gt;&gt;</kbd> / <kbd>&lt;&lt;</kbd></td><td>在 Vim Normal 模式下缩进或反缩进。清单子项随父项一起移动。</td></tr><tr><td><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>撤销 / 重做（关闭 Vim 时）</td></tr></tbody></table>
 </section>
 
 <section id="data">
@@ -1252,7 +1260,7 @@ ans / 2 =
   <ul>
     <li>停止输入半秒后保存；连续输入时至少每两秒保存一次。</li>
     <li>切换笔记、收起窗口、退出应用时立即保存。</li>
-    <li>保存失败时底栏会提示；保存成功之前无法退出应用。</li>
+    <li>保存失败时，底栏会显示错误。仍可收起并重新打开窗口，未保存的编辑会留在内存中，应用会继续重试。保存成功后可退出应用。</li>
   </ul>
   <h3>备份与恢复</h3>
   <ul>
@@ -1372,6 +1380,7 @@ open 'inkflit://note/get?index=1'</code></pre>
 <tr class="group"><td colspan="2">筆記</td></tr>
 <tr data-command="new-note"><td><code>new note</code></td><td>新增筆記</td></tr>
 <tr data-command="find-note"><td><code>search note</code></td><td>搜尋筆記</td></tr>
+<tr data-command="list-attachments"><td><code>list note attachments</code></td><td>查看筆記附件</td></tr>
 <tr data-command="previous-note"><td><code>previous note</code></td><td>上一則筆記</td></tr>
 <tr data-command="next-note"><td><code>next note</code></td><td>下一則筆記</td></tr>
 <tr data-command="first-note"><td><code>first note</code></td><td>第一則筆記</td></tr>
@@ -1380,6 +1389,8 @@ open 'inkflit://note/get?index=1'</code></pre>
 <tr data-command="delete-note"><td><code>delete current note</code></td><td>刪除筆記</td></tr>
 <tr data-command="restore-last-note"><td><code>undo deleted note</code></td><td>復原最近刪除的筆記</td></tr>
 <tr class="group"><td colspan="2">編輯</td></tr>
+<tr data-command="add-attachments"><td><code>add attachments</code></td><td>加入附件…</td></tr>
+<tr data-command="open-attachment"><td><code>open attachment at cursor</code></td><td>開啟游標處的附件</td></tr>
 <tr data-command="insert-block"><td><code>insert block</code></td><td>插入功能區塊</td></tr>
 <tr data-command="change-block"><td><code>change block type</code></td><td>變更功能區塊類型</td></tr>
 <tr data-command="delete-block"><td><code>delete block</code></td><td>刪除目前的功能區塊</td></tr>
@@ -1443,10 +1454,11 @@ open 'inkflit://note/get?index=1'</code></pre>
   <ul>
     <li>複製圖片後按 <kbd>⌘V</kbd> 貼上，也可以把圖片檔案從 Finder 拖進編輯器。拖曳時的直線標出放開後的插入位置。</li>
     <li>輸入 <code>@</code>，選擇「加入附件…」（<code>@attach</code>），可以一次選擇多張圖片或其他檔案。</li>
-    <li>點擊圖片檔名，在筆記所在的顯示器開啟透明背景的全螢幕預覽。按 <kbd>Esc</kbd> 或點擊關閉按鈕返回筆記。點擊其他附件會在 Finder 中顯示檔案。</li>
+    <li>正文中每個附件用一個圖示表示，Vim 游標會將它視為一個字元。點擊工具列迴紋針或按 <kbd>⌘⇧A</kbd>，即可查看目前筆記的附件清單並依檔名篩選。按 <kbd>⌘⌥A</kbd> 加入附件，按 <kbd>⌘⇧↩</kbd> 開啟游標處的附件。這三項操作也可從命令面板執行。</li>
+    <li>將滑鼠停在圖片圖示上可顯示縮圖。點擊圖示，在筆記所在的顯示器全螢幕預覽，半透明模糊背景上會顯示完整圖片。用 <kbd>+</kbd> 和 <kbd>−</kbd> 縮放，按 <kbd>0</kbd> 恢復適合視窗，放大後可拖動圖片。觸控式軌跡板捏合或按住 <kbd>⌘</kbd> 捲動也可縮放。按 <kbd>Esc</kbd> 或點擊關閉按鈕返回筆記。點擊其他附件會在 Finder 中顯示檔案。</li>
   </ul>
   <p>貼上或拖入的圖片每張上限為 25 MiB。常見格式包括 PNG、JPEG、GIF、HEIC、TIFF 和 WebP。動態圖片預覽會顯示主影格。</p>
-  <p>檔案會複製到筆記目錄的 <code>attachments/</code>。內容以 Markdown 引用儲存，例如 <code>![截圖.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>。復原插入或刪除筆記後，仍會保留附件檔案，供備份和回收站中的筆記使用。</p>
+  <p>新檔案儲存於對應筆記的 <code>attachments/&lt;筆記資料夾名稱&gt;/</code>。正文保存 Markdown 引用，例如 <code>![截圖.png](../attachments/bm90ZQ/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code>。刪除筆記時，附件資料夾會隨 Markdown 正文移至 Inkflit 回收站。復原刪除或從設定還原筆記時，附件也會一併取回。</p>
   <h3>片段</h3>
   <p>輸入 <code>@</code> 加一個詞，插入常用值。</p>
   <ul>
@@ -1829,7 +1841,7 @@ ans / 2 =
 <section id="shortcuts">
   <h2>快捷鍵</h2>
   <p>全域快捷鍵在任何應用程式裡都能使用，可以在設定中變更。其他快捷鍵在筆記視窗作用中時可用。</p>
-  <table><thead><tr><th>按鍵</th><th>操作</th></tr></thead><tbody><tr class="group"><td colspan="2">視窗</td></tr><tr><td><kbd>⌃⌥Space</kbd></td><td>在任何應用程式中顯示或隱藏 Inkflit（預設快捷鍵，可在設定中變更）</td></tr><tr><td><kbd>Esc</kbd></td><td>收起未固定的視窗（Vim 一般模式下預設連按兩次）</td></tr><tr><td><kbd>⌘W</kbd></td><td>收起筆記視窗，固定時也可用</td></tr><tr><td><kbd>⌘⇧T</kbd></td><td>循環切換一般、保持開啟和置頂</td></tr><tr><td><kbd>⌘,</kbd></td><td>開啟設定</td></tr><tr class="group"><td colspan="2">筆記</td></tr><tr><td><kbd>⌘N</kbd></td><td>在最後新增筆記</td></tr><tr><td><kbd>⌘[</kbd> / <kbd>⌘]</kbd></td><td>上一則 / 下一則筆記</td></tr><tr><td><kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd></td><td>第一則 / 最後一則筆記</td></tr><tr><td><kbd>⌘1</kbd>–<kbd>⌘9</kbd></td><td>跳到第 1–9 則筆記</td></tr><tr><td><kbd>⌘D</kbd></td><td>刪除目前筆記</td></tr><tr><td><kbd>⌘U</kbd></td><td>還原剛刪除的筆記（12 秒內）</td></tr><tr class="group"><td colspan="2">搜尋與命令</td></tr><tr><td><kbd>⌘⇧F</kbd></td><td>搜尋筆記</td></tr><tr><td><kbd>⌘⇧P</kbd></td><td>命令面板</td></tr><tr class="group"><td colspan="2">編輯</td></tr><tr><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>放大 / 縮小編輯器字型（⌘= 也可放大）</td></tr><tr><td><kbd>⌘↩</kbd></td><td>切換目前清單項目或 Markdown 待辦的完成狀態</td></tr><tr><td><kbd>⌘/</kbd></td><td>註解或取消註解</td></tr><tr><td><kbd>⌘O</kbd> / <kbd>⌘⇧O</kbd></td><td>在目前行或區塊下方 / 上方插入空行</td></tr><tr><td><kbd>⌘K</kbd></td><td>變更目前區塊類型</td></tr><tr><td><kbd>⌘⇧D</kbd></td><td>刪除目前區塊</td></tr><tr><td><kbd>⌘L</kbd></td><td>選擇程式碼區塊語言</td></tr><tr><td><kbd>⌘C</kbd></td><td>未選取內容時複製整個程式碼區塊</td></tr><tr><td><kbd>==</kbd></td><td>在 Vim 一般模式下自動縮排。程式碼依語言規則和縮排設定調整，清單依層級調整。</td></tr><tr><td><kbd>&gt;&gt;</kbd> / <kbd>&lt;&lt;</kbd></td><td>在 Vim 一般模式下增加或減少縮排。清單子項會跟隨父項移動。</td></tr><tr><td><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>復原 / 重做（關閉 Vim 時）</td></tr></tbody></table>
+  <table><thead><tr><th>按鍵</th><th>操作</th></tr></thead><tbody><tr class="group"><td colspan="2">視窗</td></tr><tr><td><kbd>⌃⌥Space</kbd></td><td>在任何應用程式中顯示或隱藏 Inkflit（預設快捷鍵，可在設定中變更）</td></tr><tr><td><kbd>Esc</kbd></td><td>收起未固定的視窗（Vim 一般模式下預設連按兩次）</td></tr><tr><td><kbd>⌘W</kbd></td><td>收起筆記視窗，固定時也可用</td></tr><tr><td><kbd>⌘⇧T</kbd></td><td>循環切換一般、保持開啟和置頂</td></tr><tr><td><kbd>⌘,</kbd></td><td>開啟設定</td></tr><tr class="group"><td colspan="2">筆記</td></tr><tr><td><kbd>⌘N</kbd></td><td>在最後新增筆記</td></tr><tr><td><kbd>⌘⇧A</kbd></td><td>查看目前筆記的附件</td></tr><tr><td><kbd>⌘[</kbd> / <kbd>⌘]</kbd></td><td>上一則 / 下一則筆記</td></tr><tr><td><kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd></td><td>第一則 / 最後一則筆記</td></tr><tr><td><kbd>⌘1</kbd>–<kbd>⌘9</kbd></td><td>跳到第 1–9 則筆記</td></tr><tr><td><kbd>⌘D</kbd></td><td>刪除目前筆記</td></tr><tr><td><kbd>⌘U</kbd></td><td>還原剛刪除的筆記（12 秒內）</td></tr><tr class="group"><td colspan="2">搜尋與命令</td></tr><tr><td><kbd>⌘⇧F</kbd></td><td>搜尋筆記</td></tr><tr><td><kbd>⌘⇧P</kbd></td><td>命令面板</td></tr><tr class="group"><td colspan="2">編輯</td></tr><tr><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>放大 / 縮小編輯器字型（⌘= 也可放大）</td></tr><tr><td><kbd>⌘↩</kbd></td><td>切換目前清單項目或 Markdown 待辦的完成狀態</td></tr><tr><td><kbd>⌘⌥A</kbd></td><td>選擇要加入的附件</td></tr><tr><td><kbd>⌘⇧↩</kbd></td><td>開啟游標處的附件</td></tr><tr><td><kbd>⌘/</kbd></td><td>註解或取消註解</td></tr><tr><td><kbd>⌘O</kbd> / <kbd>⌘⇧O</kbd></td><td>在目前行或區塊下方 / 上方插入空行</td></tr><tr><td><kbd>⌘K</kbd></td><td>變更目前區塊類型</td></tr><tr><td><kbd>⌘⇧D</kbd></td><td>刪除目前區塊</td></tr><tr><td><kbd>⌘L</kbd></td><td>選擇程式碼區塊語言</td></tr><tr><td><kbd>⌘C</kbd></td><td>未選取內容時複製整個程式碼區塊</td></tr><tr><td><kbd>==</kbd></td><td>在 Vim 一般模式下自動縮排。程式碼依語言規則和縮排設定調整，清單依層級調整。</td></tr><tr><td><kbd>&gt;&gt;</kbd> / <kbd>&lt;&lt;</kbd></td><td>在 Vim 一般模式下增加或減少縮排。清單子項會跟隨父項移動。</td></tr><tr><td><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>復原 / 重做（關閉 Vim 時）</td></tr></tbody></table>
 </section>
 
 <section id="data">
@@ -1844,7 +1856,7 @@ ans / 2 =
   <ul>
     <li>停止輸入半秒後儲存；連續輸入時至少每兩秒儲存一次。</li>
     <li>切換筆記、收起視窗、結束應用程式時立即儲存。</li>
-    <li>儲存失敗時底列會提示；儲存成功之前無法結束應用程式。</li>
+    <li>儲存失敗時，底列會顯示錯誤。仍可收起並重新開啟視窗，未儲存的編輯會留在記憶體中，應用程式會繼續重試。儲存成功後可結束應用程式。</li>
   </ul>
   <h3>備份與還原</h3>
   <ul>
@@ -1964,6 +1976,7 @@ open 'inkflit://note/get?index=1'</code></pre>
 <tr class="group"><td colspan="2">ノート</td></tr>
 <tr data-command="new-note"><td><code>new note</code></td><td>新規ノート</td></tr>
 <tr data-command="find-note"><td><code>search note</code></td><td>ノートを検索</td></tr>
+<tr data-command="list-attachments"><td><code>list note attachments</code></td><td>ノートの添付ファイル</td></tr>
 <tr data-command="previous-note"><td><code>previous note</code></td><td>前のノート</td></tr>
 <tr data-command="next-note"><td><code>next note</code></td><td>次のノート</td></tr>
 <tr data-command="first-note"><td><code>first note</code></td><td>最初のノート</td></tr>
@@ -1972,6 +1985,8 @@ open 'inkflit://note/get?index=1'</code></pre>
 <tr data-command="delete-note"><td><code>delete current note</code></td><td>ノートを削除</td></tr>
 <tr data-command="restore-last-note"><td><code>undo deleted note</code></td><td>最後に削除したノートを復元</td></tr>
 <tr class="group"><td colspan="2">編集</td></tr>
+<tr data-command="add-attachments"><td><code>add attachments</code></td><td>添付ファイルを追加…</td></tr>
+<tr data-command="open-attachment"><td><code>open attachment at cursor</code></td><td>カーソル位置の添付ファイルを開く</td></tr>
 <tr data-command="insert-block"><td><code>insert block</code></td><td>機能ブロックを挿入</td></tr>
 <tr data-command="change-block"><td><code>change block type</code></td><td>ブロックの種類を変更</td></tr>
 <tr data-command="delete-block"><td><code>delete block</code></td><td>現在のブロックを削除</td></tr>
@@ -2035,10 +2050,11 @@ open 'inkflit://note/get?index=1'</code></pre>
   <ul>
     <li>コピーした画像は <kbd>⌘V</kbd> で貼り付けられます。Finder から画像ファイルをエディタにドラッグすることもできます。縦のマーカーが挿入位置を示します。</li>
     <li><code>@</code> を入力し、「添付ファイルを追加…」（<code>@attach</code>）を選ぶと、画像やほかのファイルをまとめて選択できます。</li>
-    <li>画像のファイル名をクリックすると、ノートと同じディスプレイで背景が透明な全画面プレビューが開きます。<kbd>Esc</kbd> または閉じるボタンで戻ります。ほかの添付ファイルはクリックすると Finder に表示されます。</li>
+    <li>添付ファイルはアイコンで表示され、Vim では 1 文字として移動できます。ツールバーのクリップか <kbd>⌘⇧A</kbd> で、現在のノートの添付ファイルを一覧表示し、ファイル名で絞り込めます。<kbd>⌘⌥A</kbd> で添付ファイルを追加し、<kbd>⌘⇧↩</kbd> でカーソル位置の添付ファイルを開けます。3 つの操作はコマンドパレットにもあります。</li>
+    <li>画像アイコンにポインタを重ねるとサムネイルを表示します。アイコンをクリックすると、ノートと同じディスプレイで画像全体を半透明のぼかし背景に表示します。<kbd>+</kbd> と <kbd>−</kbd> で拡大・縮小し、<kbd>0</kbd> で全体表示に戻します。拡大中はドラッグで移動できます。トラックパッドのピンチや <kbd>⌘</kbd> を押しながらのスクロールでも拡大・縮小できます。<kbd>Esc</kbd> または閉じるボタンで戻ります。ほかの添付ファイルは Finder に表示されます。</li>
   </ul>
   <p>貼り付けやドラッグで追加する画像は 1 枚あたり最大 25 MiB です。PNG、JPEG、GIF、HEIC、TIFF、WebP などに対応します。アニメーション画像のプレビューには主要フレームが表示されます。</p>
-  <p>ファイルはノートフォルダ内の <code>attachments/</code> にコピーされます。ノートには <code>![スクリーンショット.png](../attachments/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code> のような Markdown の参照が記録されます。挿入を取り消したりノートを削除したりしても、バックアップやゴミ箱にあるノートから引き続き参照できます。</p>
+  <p>新しいファイルはノートごとに <code>attachments/&lt;ノートのフォルダ名&gt;/</code> に保存されます。ノートには <code>![スクリーンショット.png](../attachments/bm90ZQ/07c7bda0-55be-4859-b2e7-66a23970166c.png)</code> のような Markdown の参照が記録されます。ノートを削除すると、Markdown ファイルと添付フォルダが Inkflit のゴミ箱に移動します。取り消しや設定からノートを復元すると、添付ファイルも戻ります。</p>
   <h3>スニペット</h3>
   <p><code>@</code> と単語を入力すると値を挿入できます。</p>
   <ul>
@@ -2421,7 +2437,7 @@ ans / 2 =
 <section id="shortcuts">
   <h2>キーボードショートカット</h2>
   <p>グローバルショートカットはどのアプリからでも使え、設定で変更できます。そのほかはノートのウインドウがアクティブなときに使えます。</p>
-  <table><thead><tr><th>キー</th><th>操作</th></tr></thead><tbody><tr class="group"><td colspan="2">ウインドウ</td></tr><tr><td><kbd>⌃⌥Space</kbd></td><td>どのアプリからでも Inkflit を表示・非表示（初期設定。設定で変更可能）</td></tr><tr><td><kbd>Esc</kbd></td><td>固定していないウインドウを隠す（Vim のノーマルモードでは既定で 2 回）</td></tr><tr><td><kbd>⌘W</kbd></td><td>ノートウインドウを閉じる（固定中も有効）</td></tr><tr><td><kbd>⌘⇧T</kbd></td><td>通常・開いたまま・常に最前面を切り替える</td></tr><tr><td><kbd>⌘,</kbd></td><td>設定を開く</td></tr><tr class="group"><td colspan="2">ノート</td></tr><tr><td><kbd>⌘N</kbd></td><td>末尾に新規ノート</td></tr><tr><td><kbd>⌘[</kbd> / <kbd>⌘]</kbd></td><td>前 / 次のノート</td></tr><tr><td><kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd></td><td>最初 / 最後のノート</td></tr><tr><td><kbd>⌘1</kbd>–<kbd>⌘9</kbd></td><td>1〜9 番目のノートへ移動</td></tr><tr><td><kbd>⌘D</kbd></td><td>現在のノートを削除</td></tr><tr><td><kbd>⌘U</kbd></td><td>直前に削除したノートを復元（12 秒以内）</td></tr><tr class="group"><td colspan="2">検索とコマンド</td></tr><tr><td><kbd>⌘⇧F</kbd></td><td>ノートを検索</td></tr><tr><td><kbd>⌘⇧P</kbd></td><td>コマンドパレット</td></tr><tr class="group"><td colspan="2">編集</td></tr><tr><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>エディタの文字を拡大 / 縮小（⌘= でも拡大）</td></tr><tr><td><kbd>⌘↩</kbd></td><td>現在のチェック項目または Markdown タスクの完了状態を切り替える</td></tr><tr><td><kbd>⌘/</kbd></td><td>行をコメント / 解除</td></tr><tr><td><kbd>⌘O</kbd> / <kbd>⌘⇧O</kbd></td><td>現在の行またはブロックの下 / 上に空行を追加</td></tr><tr><td><kbd>⌘K</kbd></td><td>現在のブロックの種類を変更</td></tr><tr><td><kbd>⌘⇧D</kbd></td><td>現在のブロックを削除</td></tr><tr><td><kbd>⌘L</kbd></td><td>コードブロックの言語を選択</td></tr><tr><td><kbd>⌘C</kbd></td><td>未選択時にコードブロック全体をコピー</td></tr><tr><td><kbd>==</kbd></td><td>Vim のノーマルモードで自動インデント。コードは言語の規則とインデント設定、チェックリストは階層に従います。</td></tr><tr><td><kbd>&gt;&gt;</kbd> / <kbd>&lt;&lt;</kbd></td><td>Vim のノーマルモードでインデントを増減。チェックリストの子項目は親項目と一緒に移動します。</td></tr><tr><td><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>取り消し / やり直し（Vim オフ時）</td></tr></tbody></table>
+  <table><thead><tr><th>キー</th><th>操作</th></tr></thead><tbody><tr class="group"><td colspan="2">ウインドウ</td></tr><tr><td><kbd>⌃⌥Space</kbd></td><td>どのアプリからでも Inkflit を表示・非表示（初期設定。設定で変更可能）</td></tr><tr><td><kbd>Esc</kbd></td><td>固定していないウインドウを隠す（Vim のノーマルモードでは既定で 2 回）</td></tr><tr><td><kbd>⌘W</kbd></td><td>ノートウインドウを閉じる（固定中も有効）</td></tr><tr><td><kbd>⌘⇧T</kbd></td><td>通常・開いたまま・常に最前面を切り替える</td></tr><tr><td><kbd>⌘,</kbd></td><td>設定を開く</td></tr><tr class="group"><td colspan="2">ノート</td></tr><tr><td><kbd>⌘N</kbd></td><td>末尾に新規ノート</td></tr><tr><td><kbd>⌘⇧A</kbd></td><td>現在のノートの添付ファイルを表示</td></tr><tr><td><kbd>⌘[</kbd> / <kbd>⌘]</kbd></td><td>前 / 次のノート</td></tr><tr><td><kbd>⌘⇧[</kbd> / <kbd>⌘⇧]</kbd></td><td>最初 / 最後のノート</td></tr><tr><td><kbd>⌘1</kbd>–<kbd>⌘9</kbd></td><td>1〜9 番目のノートへ移動</td></tr><tr><td><kbd>⌘D</kbd></td><td>現在のノートを削除</td></tr><tr><td><kbd>⌘U</kbd></td><td>直前に削除したノートを復元（12 秒以内）</td></tr><tr class="group"><td colspan="2">検索とコマンド</td></tr><tr><td><kbd>⌘⇧F</kbd></td><td>ノートを検索</td></tr><tr><td><kbd>⌘⇧P</kbd></td><td>コマンドパレット</td></tr><tr class="group"><td colspan="2">編集</td></tr><tr><td><kbd>⌘+</kbd> / <kbd>⌘-</kbd></td><td>エディタの文字を拡大 / 縮小（⌘= でも拡大）</td></tr><tr><td><kbd>⌘↩</kbd></td><td>現在のチェック項目または Markdown タスクの完了状態を切り替える</td></tr><tr><td><kbd>⌘⌥A</kbd></td><td>追加する添付ファイルを選択</td></tr><tr><td><kbd>⌘⇧↩</kbd></td><td>カーソル位置の添付ファイルを開く</td></tr><tr><td><kbd>⌘/</kbd></td><td>行をコメント / 解除</td></tr><tr><td><kbd>⌘O</kbd> / <kbd>⌘⇧O</kbd></td><td>現在の行またはブロックの下 / 上に空行を追加</td></tr><tr><td><kbd>⌘K</kbd></td><td>現在のブロックの種類を変更</td></tr><tr><td><kbd>⌘⇧D</kbd></td><td>現在のブロックを削除</td></tr><tr><td><kbd>⌘L</kbd></td><td>コードブロックの言語を選択</td></tr><tr><td><kbd>⌘C</kbd></td><td>未選択時にコードブロック全体をコピー</td></tr><tr><td><kbd>==</kbd></td><td>Vim のノーマルモードで自動インデント。コードは言語の規則とインデント設定、チェックリストは階層に従います。</td></tr><tr><td><kbd>&gt;&gt;</kbd> / <kbd>&lt;&lt;</kbd></td><td>Vim のノーマルモードでインデントを増減。チェックリストの子項目は親項目と一緒に移動します。</td></tr><tr><td><kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>取り消し / やり直し（Vim オフ時）</td></tr></tbody></table>
 </section>
 
 <section id="data">
@@ -2436,7 +2452,7 @@ ans / 2 =
   <ul>
     <li>入力を止めて 0.5 秒後に保存します。入力中も少なくとも 2 秒ごとに保存します。</li>
     <li>ノートの切り替え、ウインドウを隠す、アプリの終了ではすぐに保存します。</li>
-    <li>保存に失敗するとフッターに表示され、保存に成功するまで終了できません。</li>
+    <li>保存に失敗すると、フッターにエラーが表示されます。ウインドウを隠して開き直しても、未保存の編集はメモリに保持され、保存が再試行されます。保存が成功するとアプリを終了できます。</li>
   </ul>
   <h3>バックアップと復元</h3>
   <ul>

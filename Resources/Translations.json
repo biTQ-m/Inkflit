@@ -5,11 +5,59 @@
     "zh-Hant": "加入附件…",
     "ja": "添付ファイルを追加…"
   },
+  "attachment.list": {
+    "en": "Note Attachments",
+    "zh-Hans": "查看笔记附件",
+    "zh-Hant": "查看筆記附件",
+    "ja": "ノートの添付ファイル"
+  },
+  "attachment.open": {
+    "en": "Open Attachment at Cursor",
+    "zh-Hans": "打开光标处的附件",
+    "zh-Hant": "開啟游標處的附件",
+    "ja": "カーソル位置の添付ファイルを開く"
+  },
+  "attachment.filter": {
+    "en": "Filter attachments",
+    "zh-Hans": "按文件名筛选附件",
+    "zh-Hant": "依檔名篩選附件",
+    "ja": "ファイル名で絞り込む"
+  },
+  "attachment.chooseFromList": {
+    "en": "Open an attachment",
+    "zh-Hans": "选择要打开的附件",
+    "zh-Hant": "選擇要開啟的附件",
+    "ja": "開く添付ファイルを選択"
+  },
+  "attachment.noMatch": {
+    "en": "No matching attachments",
+    "zh-Hans": "没有匹配的附件",
+    "zh-Hant": "沒有符合的附件",
+    "ja": "一致する添付ファイルがありません"
+  },
   "attachment.close": {
     "en": "Close Image Preview",
     "zh-Hans": "关闭图片预览",
     "zh-Hant": "關閉圖片預覽",
     "ja": "画像プレビューを閉じる"
+  },
+  "attachment.fit": {
+    "en": "Fit",
+    "zh-Hans": "适屏",
+    "zh-Hant": "適合視窗",
+    "ja": "全体を表示"
+  },
+  "attachment.zoomIn": {
+    "en": "Zoom In",
+    "zh-Hans": "放大",
+    "zh-Hant": "放大",
+    "ja": "拡大"
+  },
+  "attachment.zoomOut": {
+    "en": "Zoom Out",
+    "zh-Hans": "缩小",
+    "zh-Hant": "縮小",
+    "ja": "縮小"
   },
   "attachment.importFailed": {
     "en": "Some attachments could not be added.",

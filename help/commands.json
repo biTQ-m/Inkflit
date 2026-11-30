@@ -11,6 +11,7 @@
       "rows": [
         {"id": "new-note", "keyword": "new note", "labels": ["note.new"]},
         {"id": "find-note", "keyword": "search note", "labels": ["palette.searchNotes"]},
+        {"id": "list-attachments", "keyword": "list note attachments", "labels": ["attachment.list"]},
         {"id": "previous-note", "keyword": "previous note", "labels": ["note.previous"]},
         {"id": "next-note", "keyword": "next note", "labels": ["note.next"]},
         {"id": "first-note", "keyword": "first note", "labels": ["note.first"]},
@@ -23,6 +24,8 @@
     {
       "title": "app.edit",
       "rows": [
+        {"id": "add-attachments", "keyword": "add attachments", "labels": ["attachment.choose"]},
+        {"id": "open-attachment", "keyword": "open attachment at cursor", "labels": ["attachment.open"]},
         {"id": "insert-block", "keyword": "insert block", "labels": ["palette.insertBlock"]},
         {"id": "change-block", "keyword": "change block type", "labels": ["palette.changeBlockType"]},
         {"id": "delete-block", "keyword": "delete block", "labels": ["palette.deleteBlock"]},

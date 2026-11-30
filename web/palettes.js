@@ -7,8 +7,19 @@ import { closeBlockMenu } from './block-menu.js';
 import { closeLanguageMenu } from './language-menu.js';
 import { select } from './notes.js';
 import { availableCommands, bindPaletteActions, runCommand, updateCommandState } from './commands.js';
+import { attachmentPalette } from './attachment-palette.js';
 
-// Note search (⌘⇧F) and the command palette (⌘⇧P) share one palette component.
+export function activePalette() {
+  return [commandPalette, searchPalette, attachmentPalette].find(palette => palette.open);
+}
+
+function showPalette(palette, query) {
+  const active = activePalette();
+  if (active !== palette) active?.close();
+  closeBlockMenu();
+  closeLanguageMenu();
+  palette.show(query);
+}
 
 export const searchPalette = createPalette({
   id: 'search',
@@ -31,7 +42,7 @@ export const searchPalette = createPalette({
   closed: () => app.editor?.focus()
 });
 
-export function openSearch(query = '') { if (!app.state) return; closeBlockMenu(); closeLanguageMenu(); commandPalette.close(); searchPalette.show(query); }
+export function openSearch(query = '') { if (app.state) showPalette(searchPalette, query); }
 
 export function setCommandState(value) { updateCommandState(value); if (commandPalette.open) commandPalette.render(); }
 
@@ -85,16 +96,18 @@ export const commandPalette = createPalette({
   closed: () => app.editor?.focus()
 });
 
-export function openCommands() { if (!app.state) return; closeBlockMenu(); closeLanguageMenu(); searchPalette.close(); nativeCommand('state'); commandPalette.show(); }
+export function openCommands() { if (app.state) { nativeCommand('state'); showPalette(commandPalette); } }
 
 bindPaletteActions({
   toggleSearch: () => { if (searchPalette.open) searchPalette.close(); else openSearch(); },
-  toggleCommands: () => { if (commandPalette.open) commandPalette.close(); else openCommands(); }
+  toggleCommands: () => { if (commandPalette.open) commandPalette.close(); else openCommands(); },
+  toggleAttachments: () => { if (attachmentPalette.open) attachmentPalette.close(); else showPalette(attachmentPalette); },
+  close: () => activePalette()?.close()
 });
 
 export function applyPaletteLanguage() {
   $('search-panel').setAttribute('aria-label', t('palette.searchNotes')); $('search-input').placeholder = t('palette.searchAllNotes'); $('search-input').setAttribute('aria-label', t('palette.searchAllNotes')); $('search-hint').textContent = t('palette.chooseNote');
   $('command-panel').setAttribute('aria-label', t('palette.commandPalette')); $('command-input').placeholder = t('palette.searchCommands'); $('command-input').setAttribute('aria-label', t('palette.searchCommands')); $('command-hint').textContent = t('palette.chooseCommand');
-  if (commandPalette.open) commandPalette.render();
-  if (searchPalette.open) searchPalette.render();
+  $('attachment-panel').setAttribute('aria-label', t('attachment.list')); $('attachment-input').placeholder = t('attachment.filter'); $('attachment-input').setAttribute('aria-label', t('attachment.filter')); $('attachment-hint').textContent = t('attachment.chooseFromList');
+  activePalette()?.render();
 }

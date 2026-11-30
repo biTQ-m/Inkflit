@@ -1,4 +1,4 @@
-import { EditorState, Text, Transaction, Compartment, Prec } from '@codemirror/state';
+import { EditorSelection, EditorState, Text, Transaction, Compartment, Prec } from '@codemirror/state';
 import { EditorView, keymap, drawSelection, highlightActiveLine } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
@@ -24,7 +24,8 @@ import { closeCompletion, completionStatus } from '@codemirror/autocomplete';
 import { cancelPageMotion, replaceNotePage } from './page-slide.js';
 import { noteScrollCues } from './scroll-cues.js';
 import { indentVimSelection, shiftVimListSelection } from './vim-indent.js';
-import { attachments } from './attachments.js';
+import { attachments, attachmentCharMotion, attachmentMotionLine, expandAttachmentSelection } from './attachments.js';
+import { attachmentPalette, refreshAttachments } from './attachment-palette.js';
 
 // Markdown tokens that defaultHighlightStyle colors for light mode only
 // (#219 dark blue): give them theme colors. Scoped to Markdown, so code
@@ -70,6 +71,7 @@ export function prepareToHide() {
   const editor = app.editor;
   if (!editor) return;
   closeBlockMenu();
+  attachmentPalette.close();
   closeCompletion(editor);
   if (!app.vimEnabled) return;
   const cm = getCM(editor);
@@ -92,6 +94,7 @@ const saveOnChange = EditorView.updateListener.of(update => {
   if (languageMenuOpen() && (update.docChanged || update.selectionSet)) closeLanguageMenu();
   if (!update.docChanged || !app.state) return;
   current().content = update.state.doc.toString(); current().updated = new Date().toISOString();
+  refreshAttachments(update.state);
   refreshInsights(); updateBlockMenu(); if (isEditing()) openMenuAfterInput(update);
   if (!update.transactions.some(transaction => transaction.annotation(deferAutoSave))) persist();
 });
@@ -111,6 +114,7 @@ function makeState(content) {
 function unmountEditor(keepHistory) {
   closeBlockMenu(); closeLanguageMenu();
   if (!app.editor) return;
+  refreshAttachments(null);
   closeCompletion(app.editor);
   if (keepHistory) app.editorCache.set(app.state.selected, { state: app.editor.state, scroll: app.editor.scrollSnapshot() });
   app.editor.destroy();
@@ -122,7 +126,7 @@ function mountEditor(id) {
   const cached = app.editorCache.get(id);
   app.editor = new EditorView({ parent: $('editor'), state: cached?.state ?? makeState(current().content), scrollTo: cached?.scroll });
   bindVimMode();
-  refreshNav(); refreshInsights(); app.editor.focus();
+  refreshNav(); refreshAttachments(app.editor.state); refreshInsights(); app.editor.focus();
 }
 
 // Navigation retains each note's undo history and viewport.
@@ -192,6 +196,32 @@ registers.pushText = function (name, operator, text, linewise, blockwise) {
   return originalPushText.call(this, name, operator, text, linewise, blockwise);
 };
 Vim.defineEx('write', 'w', () => { if (app.state) persist(true); });
+Vim.defineMotion('moveByCharacters', attachmentCharMotion);
+const findVimKey = Vim.findKey;
+Vim.findKey = function (cm, key, origin) {
+  const mode = cm.state.vim;
+  const wordMotion = !mode?.insertMode && !mode?.expectLiteralNext && /^[wWebBE]$/.test(key);
+  const command = findVimKey.call(this, cm, key, origin);
+  if (!wordMotion || !command) return command;
+  return () => {
+    const getLine = cm.getLine;
+    cm.getLine = line => attachmentMotionLine(cm.cm6.state, line, getLine.call(cm, line));
+    try { return command(); } finally { cm.getLine = getLine; }
+  };
+};
+const setVimSelections = CodeMirror.prototype.setSelections;
+CodeMirror.prototype.setSelections = function (ranges, primary) {
+  // Vim operators reuse these ranges for editing and yanking after dispatch.
+  for (const range of ranges) {
+    const original = EditorSelection.range(this.indexFromPos(range.anchor), this.indexFromPos(range.head));
+    const selection = expandAttachmentSelection(this.cm6.state, original);
+    if (selection !== original) {
+      range.anchor = this.posFromIndex(selection.anchor);
+      range.head = this.posFromIndex(selection.head);
+    }
+  }
+  setVimSelections.call(this, ranges, primary);
+};
 const indentAuto = CodeMirror.commands.indentAuto;
 CodeMirror.commands.indentAuto = cm => {
   if (!indentVimSelection(cm.cm6)) indentAuto(cm);
