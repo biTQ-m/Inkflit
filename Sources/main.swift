@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     var hotKeyID: UInt32 = 0
     var hotKeyItem: NSMenuItem!
     var settingsController: SettingsController?
+    private var recoveryBrowser: RecoveryBrowser?
     private var updateController: SPUStandardUpdaterController?
     private var imagePreview: ImagePreviewPanel?
     private var attachmentPicker: NSOpenPanel?
@@ -62,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     var testSaveTimes: [TimeInterval] = []
     var testAutomationCallbacks: [URL] = []
     var testCodePasteboard: NSPasteboard?
+    var testRecoveryBrowser: RecoveryBrowser? { recoveryBrowser }
     #endif
     var requireExistingStorage = false
 
@@ -459,6 +461,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         settingsController.select(tab)
         action(settingsController)
     }
+    private func showRecovery(_ source: RecoverySource, currentID: String? = nil) {
+        let root = storageURL.deletingLastPathComponent()
+        let browser = RecoveryBrowser(root: root, source: source, noteID: currentID ?? currentRecoveryNoteID,
+                                      currentOnly: source == .backups && currentID != nil, standalone: true) { [weak self] archive, data in
+            self?.restoreArchivedNote(archive, data: data, fromSettings: false)
+        }
+        guard let panel = browser.window else { return }
+        recoveryBrowser?.close()
+        recoveryBrowser = browser
+        browser.onClose = { [weak self, weak browser] in
+            if self?.recoveryBrowser === browser { self?.recoveryBrowser = nil }
+        }
+        if let screen = window.screen {
+            let frame = screen.visibleFrame
+            panel.setFrameOrigin(NSPoint(x: frame.midX - panel.frame.width / 2, y: frame.midY - panel.frame.height / 2))
+        } else { panel.center() }
+        panel.level = window.level
+        NSApp.activate(ignoringOtherApps: true)
+        browser.showWindow(nil)
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    private var currentRecoveryNoteID: String? {
+        pendingSave.flatMap { try? NoteFiles.decode($0.data).selected } ?? loadedSnapshot?.selected
+    }
+
+    private func restoreArchivedNote(_ archive: URL, data: Data, fromSettings: Bool) {
+        let root = storageURL.deletingLastPathComponent().resolvingSymlinksInPath().standardizedFileURL
+        let archive = archive.standardizedFileURL
+        let archiveRoot = archive.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        guard archiveRoot.path == root.path else {
+            showError(L("recovery.locationChanged"))
+            return
+        }
+        do {
+            let id = UUID().uuidString.lowercased()
+            let content = try NoteAttachments.restore(String(decoding: data, as: UTF8.self), from: archive, noteID: id, in: root)
+            let encoded = Data(content.utf8).base64EncodedString()
+            web.evaluateJavaScript("window.restoreNoteBase64('\(encoded)', '\(id)')") { [weak self] _, error in
+                if let error { self?.showError(L("error.restoreFailed") + error.localizedDescription) }
+                else {
+                    if fromSettings { self?.settingsController?.window?.orderOut(nil) }
+                    self?.showWindow()
+                }
+            }
+        } catch {
+            showError(L("error.restoreFailed") + error.localizedDescription)
+        }
+    }
+
     @objc private func closeActiveWindow() {
         if NSApp.keyWindow === window { hideWindow() }
         else { NSApp.keyWindow?.performClose(nil) }
@@ -528,20 +580,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                 }
             }
             settingsController?.snippetPreferencesChanged = { [weak self] in self?.syncSnippetPreferences() }
+            settingsController?.currentNoteID = { [weak self] in self?.currentRecoveryNoteID }
             settingsController?.restoreNote = { [weak self] archive, data in
-                guard let self else { return }
-                do {
-                    let root = self.storageURL.deletingLastPathComponent().resolvingSymlinksInPath()
-                    let id = UUID().uuidString.lowercased()
-                    let content = try NoteAttachments.restore(String(decoding: data, as: UTF8.self), from: archive, noteID: id, in: root)
-                    let encoded = Data(content.utf8).base64EncodedString()
-                    self.web.evaluateJavaScript("window.restoreNoteBase64('\(encoded)', '\(id)')") { [weak self] _, error in
-                        if let error { self?.showError(L("error.restoreFailed") + error.localizedDescription) }
-                        else { self?.settingsController?.window?.orderOut(nil); self?.showWindow() }
-                    }
-                } catch {
-                    self.showError(L("error.restoreFailed") + error.localizedDescription)
-                }
+                self?.restoreArchivedNote(archive, data: data, fromSettings: true)
             }
             settingsController?.generateOnboarding = { [weak self] completion in
                 guard let self else { completion(L("error.settingsUnavailable")); return }
@@ -1224,8 +1265,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                 settingsController?.refresh()
             case "login-settings": SMAppService.openSystemSettingsLoginItems()
             case "choose-notes-folder": withSettings(.data) { $0.chooseStoragePressed() }
-            case "restore-version": withSettings(.data) { $0.restoreBackupPressed() }
-            case "restore-trash": withSettings(.data) { $0.restorePressed() }
+            case "restore-version": showRecovery(.backups, currentID: value.isEmpty ? nil : value)
+            case "restore-trash": showRecovery(.trash)
             case "rebuild-index": withSettings(.data) { $0.rebuildPressed() }
             case "snippet-add": withSettings(.snippets) { $0.addSnippet() }
             case "snippet-remove": withSettings(.snippets) { $0.removeSnippet() }

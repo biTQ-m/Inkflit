@@ -833,6 +833,108 @@
     "zh-Hant": "還原已刪除筆記…",
     "ja": "削除したノートを復元…"
   },
+  "recovery.title": {
+    "en": "Recover Notes",
+    "zh-Hans": "恢复笔记",
+    "zh-Hant": "還原筆記",
+    "ja": "ノートを復元"
+  },
+  "recovery.search": {
+    "en": "Search titles and summaries",
+    "zh-Hans": "搜索标题和摘要",
+    "zh-Hant": "搜尋標題和摘要",
+    "ja": "タイトルと概要を検索"
+  },
+  "recovery.list": {
+    "en": "Recoverable notes",
+    "zh-Hans": "可恢复的笔记",
+    "zh-Hant": "可還原的筆記",
+    "ja": "復元できるノート"
+  },
+  "recovery.preview": {
+    "en": "Note Preview",
+    "zh-Hans": "笔记预览",
+    "zh-Hant": "筆記預覽",
+    "ja": "ノートのプレビュー"
+  },
+  "recovery.currentNote": {
+    "en": "Current note only",
+    "zh-Hans": "仅当前笔记",
+    "zh-Hant": "只顯示目前的筆記",
+    "ja": "現在のノートのみ"
+  },
+  "recovery.restoreCopy": {
+    "en": "Restore as New Note",
+    "zh-Hans": "恢复为新笔记",
+    "zh-Hant": "還原為新筆記",
+    "ja": "新しいノートとして復元"
+  },
+  "recovery.emptyTrash": {
+    "en": "The Trash is empty.",
+    "zh-Hans": "回收站为空。",
+    "zh-Hant": "回收站是空的。",
+    "ja": "ゴミ箱は空です。"
+  },
+  "recovery.emptyHistory": {
+    "en": "No saved versions to show.",
+    "zh-Hans": "暂无历史版本。",
+    "zh-Hant": "目前沒有歷史版本。",
+    "ja": "表示する履歴はありません。"
+  },
+  "recovery.emptyNote": {
+    "en": "This note is empty.",
+    "zh-Hans": "这是一篇空笔记。",
+    "zh-Hant": "這是一則空白筆記。",
+    "ja": "このノートは空です。"
+  },
+  "recovery.noMatches": {
+    "en": "No matching notes.",
+    "zh-Hans": "找不到匹配的笔记。",
+    "zh-Hant": "找不到相符的筆記。",
+    "ja": "一致するノートがありません。"
+  },
+  "recovery.untitled": {
+    "en": "Untitled Note",
+    "zh-Hans": "无标题笔记",
+    "zh-Hant": "未命名筆記",
+    "ja": "無題のノート"
+  },
+  "recovery.loading": {
+    "en": "Loading…",
+    "zh-Hans": "正在载入…",
+    "zh-Hant": "正在載入…",
+    "ja": "読み込み中…"
+  },
+  "recovery.readFailed": {
+    "en": "Could not read the archive: ",
+    "zh-Hans": "无法读取归档：",
+    "zh-Hant": "無法讀取封存：",
+    "ja": "アーカイブを読み込めません："
+  },
+  "recovery.changed": {
+    "en": "This archive changed after the preview loaded. Select it again to refresh.",
+    "zh-Hans": "归档在预览载入后发生了变化，请重新选择以刷新。",
+    "zh-Hant": "封存檔在預覽載入後已變更，請重新選取以更新。",
+    "ja": "プレビューの読み込み後にアーカイブが変更されました。選択し直して更新してください。"
+  },
+  "recovery.locationChanged": {
+    "en": "The notes folder has changed. Reopen the recovery window.",
+    "zh-Hans": "笔记保存位置已更改，请重新打开恢复窗口。",
+    "zh-Hant": "筆記儲存位置已變更，請重新開啟還原視窗。",
+    "ja": "ノートの保存場所が変更されました。復元ウインドウを開き直してください。"
+  },
+  "recovery.attachments": {
+    "en": "Attachments",
+    "zh-Hans": "附件",
+    "zh-Hant": "附件",
+    "ja": "添付ファイル"
+  },
+  "recovery.missingAttachment": {
+    "en": "Attachment missing",
+    "zh-Hans": "附件缺失",
+    "zh-Hant": "附件遺失",
+    "ja": "添付ファイルが見つかりません"
+  },
   "settings.trash": {
     "en": "Trash",
     "zh-Hans": "回收站",

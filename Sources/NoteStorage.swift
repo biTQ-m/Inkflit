@@ -62,6 +62,8 @@ private struct NoteSave: Codable {
         let note: StoredNote
         let archiveID: UUID
         let moveAttachments: Bool?
+
+        var shouldArchive: Bool { moveAttachments == true || !NoteFiles.isBlank(note.content) }
     }
     let beforeIndex: Data
     let afterIndex: Data
@@ -102,6 +104,12 @@ enum NoteFiles {
     static func filename(_ id: String) -> String { noteKey(id) + ".md" }
     static func attachmentFolder(_ root: URL, key: String) -> URL {
         attachmentsURL(root).appendingPathComponent(key, isDirectory: true)
+    }
+    static func isBlank(_ content: String) -> Bool {
+        content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+    static func hasAttachmentFiles(at folder: URL) throws -> Bool {
+        try directoryExists(folder) && !files.contentsOfDirectory(atPath: folder.path).isEmpty
     }
     static func archivedAttachmentFolder(_ archive: URL) -> URL {
         archive.deletingPathExtension().appendingPathExtension("attachments")
@@ -328,8 +336,8 @@ enum NoteFiles {
         } else if currentIndex == save.afterIndex {
             for deletion in save.deletions {
                 let url = noteURL(root, deletion.note.id)
-                // The note was archived before commit. Leave an externally
-                // changed file alone even when it is no longer in the index.
+                // Leave an externally changed file alone even when it is no
+                // longer in the index.
                 if (try? bodyData(url)) == Data(deletion.note.content.utf8) { try? files.removeItem(at: url) }
             }
         } else { try quarantine(); return }
@@ -347,7 +355,9 @@ enum NoteFiles {
         let beforeIndex = try Data(contentsOf: index(root))
         let afterIndex = try JSONEncoder().encode(NoteIndex(snapshot: snapshot, saveID: UUID()))
         let deletions = try old.notes.filter { !newIDs.contains($0.id) }.map { note in
-            let move = try directoryExists(attachmentsURL(root)) && directoryExists(attachmentFolder(root, key: noteKey(note.id)))
+            let folder = attachmentFolder(root, key: noteKey(note.id))
+            let move = try directoryExists(attachmentsURL(root))
+                && (isBlank(note.content) ? hasAttachmentFiles(at: folder) : directoryExists(folder))
             return NoteSave.Deletion(note: note, archiveID: UUID(), moveAttachments: move ? true : nil)
         }
         var bodies: [NoteSave.Body] = []
@@ -388,6 +398,7 @@ enum NoteFiles {
         do {
             for deletion in deletions {
                 guard try bodyData(noteURL(root, deletion.note.id)) == Data(deletion.note.content.utf8) else { throw outsideChange() }
+                guard deletion.shouldArchive else { continue }
                 let url = archiveURL(root, deletion, date: now)
                 if deletion.moveAttachments == true {
                     _ = try directoryExists(root.appendingPathComponent("trash", isDirectory: true))

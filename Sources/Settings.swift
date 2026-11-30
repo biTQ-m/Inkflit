@@ -284,6 +284,11 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     private let backupCount = NSTextField(string: String(NoteFiles.defaultBackupLimit))
     private let backupMessage = NSTextField(wrappingLabelWithString: L("settings.automaticBackupsHint"))
     var restoreNote: ((URL, Data) -> Void)?
+    var currentNoteID: (() -> String?)?
+    private var recoveryBrowser: RecoveryBrowser?
+#if INKFLIT_NATIVE_TEST
+    var testRecoveryBrowser: RecoveryBrowser? { recoveryBrowser }
+#endif
     var loadSnippets: (() throws -> [UserSnippet])?
     var saveSnippets: (([UserSnippet]) -> String?)?
     var loadPlaceholders: ((@escaping ([[String: Any]]) -> Void) -> Void)? {
@@ -1038,7 +1043,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         if let field = notification.object as? NSTextField, field === backupCount { backupChanged() }
     }
     @objc func restorePressed() {
-        chooseRecoveryFile(folder: "trash", title: L("settings.restoreDeletedNote"))
+        browseRecovery(.trash)
     }
     @objc private func onboardingPressed() {
         guard let generateOnboarding else { return }
@@ -1053,7 +1058,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         }
     }
     @objc func restoreBackupPressed() {
-        chooseRecoveryFile(folder: "backups", title: L("settings.restorePreviousVersion"))
+        browseRecovery(.backups)
     }
     @objc func rebuildPressed() {
         guard let window else { return }
@@ -1066,20 +1071,14 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
             else { self.backupMessage.stringValue = L("settings.indexRebuilt") }
         }
     }
-    private func chooseRecoveryFile(folder: String, title: String) {
-        guard let window else { return }
-        let recovery = URL(fileURLWithPath: getStorage()).deletingLastPathComponent().appendingPathComponent(folder, isDirectory: true)
-        let panel = NSOpenPanel(); panel.title = title; panel.directoryURL = recovery
-        panel.canChooseFiles = true; panel.canChooseDirectories = false; panel.allowsMultipleSelection = false
-        panel.beginSheetModal(for: window) { [weak self] result in
-            guard result == .OK, let self, let file = panel.url else { return }
-            let path = file.resolvingSymlinksInPath().standardizedFileURL.path
-            let root = recovery.resolvingSymlinksInPath().standardizedFileURL.path + "/"
-            guard path.hasPrefix(root), file.pathExtension.lowercased() == "md", let data = try? Data(contentsOf: file), String(data: data, encoding: .utf8) != nil else {
-                self.backupMessage.stringValue = L("error.chooseRecoveryMarkdown"); return
-            }
-            self.restoreNote?(URL(fileURLWithPath: path), data)
-        }
+    private func browseRecovery(_ source: RecoverySource) {
+        guard let window, window.attachedSheet == nil, let restoreNote else { return }
+        let root = URL(fileURLWithPath: getStorage()).deletingLastPathComponent()
+        let browser = RecoveryBrowser(root: root, source: source, noteID: currentNoteID?(),
+                                      currentOnly: false, restore: restoreNote)
+        guard let sheet = browser.window else { return }
+        recoveryBrowser = browser
+        window.beginSheet(sheet) { [weak self] _ in self?.recoveryBrowser = nil }
     }
     // Entry points for the command palette.
     func openHelpWindow() { openHelp() }

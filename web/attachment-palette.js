@@ -19,7 +19,7 @@ export function initAttachmentPalette() {
       const title = document.createElement('span');
       title.className = 'palette-row-title';
       title.textContent = item.name;
-      row.append(attachmentIcon(item.image), title);
+      row.append(attachmentIcon(item), title);
     },
     empty: () => t('attachment.noMatch'),
     choose: openAttachment,

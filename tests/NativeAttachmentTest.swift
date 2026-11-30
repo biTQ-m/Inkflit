@@ -208,8 +208,8 @@ enum NativeAttachmentTest {
             toolbar.click();
             assert(!panel.hidden && rows().length === 2 && rows()[0].title === 'shot [1].png' &&
               rows()[1].title === 'meeting notes.txt', 'list shows unique attachments in document order');
-            assert(rows()[0].querySelector('.attachment-image') && rows()[1].querySelector('.attachment-file'),
-              'images and other files use distinct icons');
+            assert(rows()[0].querySelector('.attachment-image') && rows()[1].querySelector('.attachment-document'),
+              'images and text documents use distinct icons');
             input.value = 'meeting';
             input.dispatchEvent(new Event('input'));
             assert(rows().length === 1 && rows()[0].title === 'meeting notes.txt', 'attachment list filters by filename');
@@ -340,6 +340,46 @@ enum NativeAttachmentTest {
         shortcutPreview.sendEvent(escape)
         try await testHideAfterSaveFailure(app, root: root)
         try await testAttachmentRecovery(app, root: root, attachment: attachment, otherFile: ordinary)
+        try await testFileIcons(app)
+        try await testVersionBrowser(app, root: root)
+    }
+
+    private static func testFileIcons(_ app: AppDelegate) async throws {
+        _ = try await app.web.callAsyncJavaScript(#"""
+            const samples = [
+              ['Cover.svg', '.svg', 'image'], ['Report.PDF', '.pdf', 'pdf'],
+              ['Notes.docx', '.docx', 'document'], ['Budget.xlsx', '.xlsx', 'spreadsheet'],
+              ['Slides.key', '.key', 'presentation'], ['Backup.tar.gz', '.gz', 'archive'],
+              ['Song.mp3', '.mp3', 'audio'], ['Recording.mov', '.mov', 'video'],
+              ['Script.swift', '.swift', 'code'], ['README', '', 'file'],
+              ['Legacy.PDF', '', 'pdf'], ['Unknown.xyz', '.xyz', 'file']
+            ];
+            const content = samples.map(([name, suffix], index) => {
+              const id = '00000000-0000-0000-0000-' + String(index).padStart(12, '0');
+              return 'before[' + name + '](../attachments/cGlja2Vy/' + id + suffix + ')after';
+            }).join('\n');
+            await window.inkflitNotesOperation({ action: 'replace', id: 'picker', content });
+            window.inkflitSelectNote('picker');
+            const assert = (ok, message) => { if (!ok) throw Error(message); };
+            const links = [...document.querySelectorAll('.cm-content .cm-attachment-link')];
+            assert(links.length === samples.length, 'each fixture has an inline attachment');
+            document.querySelector('#attachments').click();
+            const rows = [...document.querySelectorAll('#attachment-panel .attachment-row')];
+            assert(rows.length === samples.length, 'each fixture has an attachment list row');
+            const masks = samples.map(([name, , type], index) => {
+              const selector = '.attachment-icon.attachment-' + type;
+              const icon = links[index].querySelector(selector), rowIcon = rows[index].querySelector(selector);
+              assert(icon && rowIcon, 'inline and list icons agree for ' + name);
+              const outer = links[index].getBoundingClientRect(), glyph = icon.getBoundingClientRect();
+              const before = glyph.left - outer.left, after = outer.right - glyph.right;
+              assert(before > 1.5 && Math.abs(before - after) < .5, 'balanced inline padding for ' + name);
+              const mask = getComputedStyle(icon).webkitMaskImage;
+              assert(mask.startsWith('url(') && mask === getComputedStyle(rowIcon).webkitMaskImage, 'icons are visible for ' + name);
+              return mask;
+            });
+            assert(new Set(masks).size === new Set(samples.map(([, , type]) => type)).size, 'all file types have distinct icons');
+            return true;
+            """#, contentWorld: .page)
     }
 
     private static func testAttachmentRecovery(_ app: AppDelegate, root: URL, attachment: NoteAttachment, otherFile: URL) async throws {
@@ -365,9 +405,36 @@ enum NativeAttachmentTest {
         _ = try await app.web.callAsyncJavaScript("await window.inkflitNotesOperation({ action: 'delete', id: 'test' });", contentWorld: .page)
         let archive = try NoteAttachments.file(attachment.path, in: root).deletingLastPathComponent()
             .deletingPathExtension().appendingPathExtension("md")
+        let legacy = root.appendingPathComponent("trash/\(NoteFiles.noteKey("legacy-empty"))")
+        try files.createDirectory(at: legacy, withIntermediateDirectories: true)
+        let blankArchives = try ["", " \n\t\u{3000}", String(repeating: " ", count: 9_000)].map { content in
+            let url = legacy.appendingPathComponent(NoteFiles.uniqueName())
+            try Data(content.utf8).write(to: url)
+            return url
+        }
+        let withAttachment = legacy.appendingPathComponent(NoteFiles.uniqueName(Date(timeIntervalSince1970: 1_700_000_000)))
+        try Data().write(to: withAttachment)
+        let attachmentArchive = NoteFiles.archivedAttachmentFolder(withAttachment)
+        try files.createDirectory(at: attachmentArchive, withIntermediateDirectories: false)
+        try Data("retain".utf8).write(to: attachmentArchive.appendingPathComponent("attachment.bin"))
         app.showSettings()
-        guard let restore = app.settingsController?.restoreNote else { throw Failure.check("missing Settings restore action") }
-        restore(archive.resolvingSymlinksInPath(), try Data(contentsOf: archive))
+        guard let settings = app.settingsController else { throw Failure.check("missing Settings window") }
+        settings.restorePressed()
+        guard let browser = settings.testRecoveryBrowser else { throw Failure.check("missing Trash browser") }
+        try await waitForPreview(browser)
+        try check(browser.testRows.first?.url.resolvingSymlinksInPath() == archive.resolvingSymlinksInPath(), "newest Trash entry is selected")
+        let rows = browser.testRows.map { $0.url.lastPathComponent }
+        try check(blankArchives.allSatisfy { !rows.contains($0.lastPathComponent) && files.fileExists(atPath: $0.path) },
+                  "legacy empty Trash entries without attachments are hidden on screen and retained on disk")
+        try check(rows.contains(withAttachment.lastPathComponent), "empty Trash entries with attachments remain recoverable")
+        try check(browser.testPreview.contains("before conflict") && browser.testPreview.contains("meeting notes.txt"),
+                  "Trash preview includes archived content and attachment names")
+        try check(browser.testPreviewWidth >= 350, "the preview fills the right pane")
+        browser.testSearch("no-such-trash-note")
+        try check(browser.testRows.isEmpty && !browser.testRestoreButton.isEnabled, "an empty search cannot restore")
+        browser.testSearch("Cursor test")
+        try await waitForPreview(browser)
+        browser.testRestoreButton.performClick(nil)
         for _ in 0..<100 {
             let snapshot = try NoteFiles.read(root)
             if let restored = snapshot.notes.first(where: { $0.id == snapshot.selected }),
@@ -389,6 +456,83 @@ enum NativeAttachmentTest {
             try await Task.sleep(for: .milliseconds(20))
         }
         throw Failure.check("Settings restore did not save the restored note")
+    }
+
+    private static func waitForPreview(_ browser: RecoveryBrowser) async throws {
+        for _ in 0..<100 {
+            if browser.testRestoreButton.isEnabled { return }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        throw Failure.check("archive preview did not become available")
+    }
+
+    private static func testVersionBrowser(_ app: AppDelegate, root: URL) async throws {
+        fputs("Testing visual version recovery\n", stderr)
+        let file = root.appendingPathComponent("backups/cGlja2Vy/\(NoteFiles.uniqueName())")
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let old = "# Earlier picker note\nLost paragraph\n[Missing.pdf](../attachments/cGlja2Vy/00000000-0000-0000-0000-000000000000.pdf)"
+        try Data(old.utf8).write(to: file)
+        let before = try NoteFiles.read(root)
+        try check(app.settingsController?.window?.isVisible != true, "earlier restore closed Settings")
+        app.settingsController = nil
+        let trash = try await openRecoveryCommand("restore deleted note from trash", in: app)
+        try await waitForPreview(trash)
+        try check(trash.testRows.allSatisfy { $0.url.deletingLastPathComponent().deletingLastPathComponent().lastPathComponent == "trash" },
+                  "the Trash command opens the appropriate tab")
+        trash.window?.performClose(nil)
+        try check(app.testRecoveryBrowser == nil, "closing the recovery window releases it")
+
+        let browser = try await openRecoveryCommand("restore previous backup history version", in: app)
+        try await waitForPreview(browser)
+        try check(browser.testRows.first?.title == "Earlier picker note" && browser.testRows.allSatisfy { $0.noteKey == "cGlja2Vy" },
+                  "version browser filters to the current note and shows a readable title")
+        try check(browser.testPreview.contains("Lost paragraph") && browser.testPreview.contains(L("recovery.missingAttachment")),
+                  "preview shows the archived body and reports missing files")
+        browser.testShowAllNotes()
+        try check(browser.testRows.contains { $0.noteKey != "cGlja2Vy" }, "history can show versions from other notes")
+        browser.testSearch("Lost paragraph")
+        try await waitForPreview(browser)
+        try check(browser.testRows.count == 1 && (try NoteFiles.read(root)).notes.count == before.notes.count,
+                  "search matches archived text and preview has not created a note")
+        browser.testRestoreButton.performClick(nil)
+        try check(app.testRecoveryBrowser == nil && app.settingsController == nil,
+                  "restoring closes the standalone window without opening Settings")
+        for _ in 0..<100 {
+            let after = try NoteFiles.read(root)
+            if after.notes.count > before.notes.count {
+                try check(after.notes.first { $0.id == after.selected }?.content == old, "the selected archive was restored as a copy")
+                try check(try Data(contentsOf: file) == Data(old.utf8), "restoring preserves the source version")
+                return
+            }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        throw Failure.check("version recovery did not save a copy")
+    }
+
+    private static func openRecoveryCommand(_ query: String, in app: AppDelegate) async throws -> RecoveryBrowser {
+        _ = try await app.web.callAsyncJavaScript(#"""
+            window.inkflitSelectNote('picker', true);
+            window.focusEditor();
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+              key: 'p', metaKey: true, shiftKey: true, bubbles: true, cancelable: true
+            }));
+            const panel = document.querySelector('#command-panel'), input = document.querySelector('#command-input');
+            if (panel.hidden) throw Error('command palette did not open');
+            input.value = query;
+            input.dispatchEvent(new Event('input'));
+            if (panel.querySelectorAll('.command-row').length !== 1) throw Error('expected a single recovery command');
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+            return true;
+            """#, arguments: ["query": query], contentWorld: .page)
+        for _ in 0..<100 {
+            if let browser = app.testRecoveryBrowser, let window = browser.window, window.isVisible {
+                try check(window.sheetParent == nil && window.styleMask.contains(.closable) && app.settingsController == nil,
+                          "recovery opens a standalone window without creating Settings")
+                return browser
+            }
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        throw Failure.check("recovery command did not open a window")
     }
 
     private static func testPreviewZoom(_ preview: ImagePreviewPanel) throws {

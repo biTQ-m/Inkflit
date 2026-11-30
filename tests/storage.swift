@@ -46,6 +46,33 @@ import Darwin
         check(try NoteFiles.read(recovery) == before)
         check(try Data(contentsOf: attachmentFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
         check(try Data(contentsOf: archivedFolder.appendingPathComponent(attachmentName)) == attachmentBytes)
+        let blankRoot = root.appendingPathComponent("blank-deletion")
+        let blankNotes = [
+            StoredNote(id: "keep", content: "Keep", updated: "1"),
+            StoredNote(id: "blank", content: "", updated: "1"),
+            StoredNote(id: "spaces", content: " \n\t\u{3000}", updated: "1"),
+            StoredNote(id: "with-file", content: "", updated: "1")
+        ]
+        let blankBefore = NoteSnapshot(notes: blankNotes, selected: "blank")
+        try NoteFiles.create(blankBefore, in: blankRoot)
+        let blankFolder = NoteFiles.attachmentFolder(blankRoot, key: NoteFiles.noteKey("blank"))
+        let withFileFolder = NoteFiles.attachmentFolder(blankRoot, key: NoteFiles.noteKey("with-file"))
+        for folder in [blankFolder, withFileFolder] {
+            try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        }
+        try attachmentBytes.write(to: withFileFolder.appendingPathComponent(attachmentName))
+        let blankAfter = NoteSnapshot(notes: [blankNotes[0]], selected: "keep")
+        try NoteFiles.save(blankAfter, directory: blankRoot, backupLimit: 0)
+        check(try NoteFiles.read(blankRoot) == blankAfter)
+        for id in ["blank", "spaces"] {
+            check(!files.fileExists(atPath: NoteFiles.noteURL(blankRoot, id).path))
+            check(!files.fileExists(atPath: blankRoot.appendingPathComponent("trash").appendingPathComponent(NoteFiles.noteKey(id)).path))
+        }
+        let withFileArchives = try NoteFiles.archivedAttachmentFolders(blankRoot, key: NoteFiles.noteKey("with-file"))
+        check(withFileArchives.count == 1)
+        check(try Data(contentsOf: withFileArchives[0].appendingPathComponent(attachmentName)) == attachmentBytes)
+        try NoteFiles.save(blankBefore, directory: blankRoot, backupLimit: 0)
+        check(try NoteFiles.read(blankRoot) == blankBefore)
         // Recreate durable on-disk states at process interruption boundaries.
         // The journal uses the same Codable wire format, without recovery hooks.
         for scenario in ["before", "after", "index-conflict", "body-conflict", "corrupt-record"] {

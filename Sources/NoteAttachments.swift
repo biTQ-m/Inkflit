@@ -17,7 +17,26 @@ enum NoteAttachments {
     private static let files = FileManager.default
     private static let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
     private static let referencePattern =
-        #"!?\[(?:\\[\x{005B}\x{005D}\x{005C}]|[^\r\n\x{005B}\x{005D}\x{005C}])+\]\(\.\./attachments/([A-Za-z0-9_-]+/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\.[a-z0-9]{1,16})?)\)"#
+        #"(!?)\[((?:\\[\x{005B}\x{005D}\x{005C}]|[^\r\n\x{005B}\x{005D}\x{005C}])+)\]\(\.\./attachments/([A-Za-z0-9_-]+/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\.[a-z0-9]{1,16})?)\)"#
+    private static let referenceRegex = try! NSRegularExpression(pattern: referencePattern)
+
+    struct Reference {
+        let range: NSRange
+        let pathRange: NSRange
+        let path: String
+        let name: String
+        let isImage: Bool
+    }
+
+    static func references(in content: String) -> [Reference] {
+        let text = content as NSString
+        return referenceRegex.matches(in: content, range: NSRange(location: 0, length: text.length)).map { match in
+            let name = text.substring(with: match.range(at: 2))
+                .replacingOccurrences(of: #"\\([\\\[\]])"#, with: "$1", options: .regularExpression)
+            return Reference(range: match.range, pathRange: match.range(at: 3),
+                             path: text.substring(with: match.range(at: 3)), name: name, isImage: match.range(at: 1).length != 0)
+        }
+    }
 
     static func importImage(_ encoded: String, named name: String, noteID: String, in root: URL) throws -> NoteAttachment {
         guard encoded.utf8.count <= ((maxImageBytes + 2) / 3) * 4,
@@ -88,10 +107,19 @@ enum NoteAttachments {
         }
     }
 
+    static func recoveryFile(_ path: String, from archive: URL, in root: URL) throws -> URL {
+        let (owner, filename) = try splitPath(path)
+        let parent = archive.deletingLastPathComponent()
+        if parent.lastPathComponent == owner,
+           parent.deletingLastPathComponent().path == root.appendingPathComponent("trash").path,
+           let archived = try existingFile(filename, in: NoteFiles.archivedAttachmentFolder(archive)) {
+            return archived
+        }
+        return try file(path, in: root)
+    }
+
     static func restore(_ content: String, from archive: URL, noteID: String, in root: URL) throws -> String {
-        let text = content as NSString
-        let reference = try NSRegularExpression(pattern: referencePattern)
-        let matches = reference.matches(in: content, range: NSRange(location: 0, length: text.length))
+        let matches = references(in: content)
         let sourceParent = archive.deletingLastPathComponent()
         let inTrash = sourceParent.deletingLastPathComponent().path == root.appendingPathComponent("trash").path
         let archived = NoteFiles.archivedAttachmentFolder(archive)
@@ -106,7 +134,7 @@ enum NoteAttachments {
         var restored: [String: String] = [:]
         let result = NSMutableString(string: content)
         for match in matches.reversed() {
-            let range = match.range(at: 1), path = text.substring(with: range)
+            let range = match.pathRange, path = match.path
             if let previous = restored[path] {
                 result.replaceCharacters(in: range, with: previous)
                 continue
@@ -134,9 +162,9 @@ enum NoteAttachments {
         return result as String
     }
 
-    static func preview(_ url: URL) -> NSImage? {
+    static func preview(_ url: URL, maxPixels: Int = 8192) -> NSImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, sourceOptions),
-              let image = thumbnail(source, maxPixels: 8192) else { return nil }
+              let image = thumbnail(source, maxPixels: maxPixels) else { return nil }
         return NSImage(cgImage: image, size: .zero)
     }
 

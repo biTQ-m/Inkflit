@@ -12,15 +12,33 @@ import { showToast } from './toast.js';
 const handler = () => globalThis.window?.webkit?.messageHandlers?.inkflitAttachment;
 const maxImageBytes = 25 * 1024 * 1024;
 const reference = /(!?)\[((?:\\[\\[\]]|[^\r\n\\[\]])+)\]\(\.\.\/attachments\/([A-Za-z0-9_-]+\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:\.[a-z0-9]{1,16})?)\)/g;
+const fileExtension = /\.([a-z0-9]+)$/i;
+const fileIconTypes = new Map(Object.entries({
+  image: 'apng avif bmp gif heic heif ico jpeg jpg png svg tiff tif webp',
+  pdf: 'pdf',
+  document: 'doc docx log md markdown odt pages rtf text txt',
+  spreadsheet: 'csv numbers ods tsv xls xlsm xlsx',
+  presentation: 'key odp ppt pptx',
+  archive: '7z bz2 gz rar tar tgz xz zip',
+  audio: 'aac aiff alac flac m4a mp3 ogg opus wav',
+  video: 'avi m4v mkv mov mp4 mpeg mpg webm',
+  code: 'c cpp css go h html java js json jsx php py rb rs sh sql swift toml ts tsx xml yaml yml'
+}).flatMap(([type, extensions]) => extensions.split(' ').map(extension => [extension, type])));
 
 function referenceText({ path, name, image }) {
   const label = name.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().replace(/[\\[\]]/g, '\\$&');
   return (image ? '!' : '') + '[' + (label || path.split('/').at(-1)) + '](../attachments/' + path + ')';
 }
 
-export function attachmentIcon(image) {
+function attachmentIconClass(path, name, image) {
+  if (image) return 'attachment-image';
+  const extension = (fileExtension.exec(path) ?? fileExtension.exec(name))?.[1].toLowerCase();
+  return 'attachment-' + (fileIconTypes.get(extension) ?? 'file');
+}
+
+export function attachmentIcon({ iconClass }) {
   const icon = document.createElement('span');
-  icon.className = 'attachment-icon ' + (image ? 'attachment-image' : 'attachment-file');
+  icon.className = 'attachment-icon ' + iconClass;
   icon.setAttribute('aria-hidden', 'true');
   return icon;
 }
@@ -91,6 +109,7 @@ class AttachmentLink extends WidgetType {
     this.path = path;
     this.name = name;
     this.image = image;
+    this.iconClass = attachmentIconClass(path, name, image);
   }
   eq(other) {
     return this.path === other.path && this.name === other.name && this.image === other.image;
@@ -102,7 +121,7 @@ class AttachmentLink extends WidgetType {
     if (!this.image) button.title = this.name;
     button.setAttribute('aria-label', this.name);
     button.tabIndex = -1;
-    button.append('\u00A0', attachmentIcon(this.image));
+    button.append('\u00A0', attachmentIcon(this));
     if (this.image) {
       button.addEventListener('pointerenter', event => {
         if (event.pointerType === 'mouse' && !event.buttons) view.plugin(attachmentHover)?.start(button, this.path);
@@ -244,7 +263,7 @@ const linkSelections = Prec.high(EditorState.transactionFilter.of(tr => {
 const attachmentCursor = EditorView.editorAttributes.of(view => {
   const link = attachmentUnderCursor(view.state);
   // The Vim block cursor draws the source character by default.
-  return link ? { class: 'cm-attachment-cursor ' + (link.widget.image ? 'attachment-image' : 'attachment-file') } : {};
+  return link ? { class: 'cm-attachment-cursor ' + link.widget.iconClass } : {};
 });
 
 // Keep the original target across edits and note navigation while files load.
