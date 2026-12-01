@@ -341,9 +341,72 @@ enum NativeAttachmentTest {
         try await testHideAfterSaveFailure(app, root: root)
         try await testAttachmentRecovery(app, root: root, attachment: attachment, otherFile: ordinary)
         try await testFileIcons(app)
+        try await testSelectionVisibility(app)
         try await testMarkdownFormatting(app)
         try await testCodeLanguagePicker(app)
         try await testVersionBrowser(app, root: root)
+    }
+
+    private static func testSelectionVisibility(_ app: AppDelegate) async throws {
+        _ = try await app.web.callAsyncJavaScript(#"""
+            const content = 'test      tail\n// test      tail\n:::inkflit code\ntest      tail\n:::end';
+            await window.inkflitNotesOperation({ action: 'replace', id: 'picker', content });
+            window.inkflitSelectNote('picker', true);
+            """#, contentWorld: .page)
+        defer { app.applyWindowAppearance() }
+        for scheme in ["light", "dark"] {
+            for (line, label) in [(1, "body"), (2, "comment"), (4, "code")] {
+                let result = try await app.web.callAsyncJavaScript(#"""
+                    window.setUIAppearance('christmas', 100, scheme);
+                    const view = document.querySelector('.cm-content').cmTile.root.view;
+                    const source = view.state.doc.line(line);
+                    const from = source.from + source.text.indexOf('test');
+                    view.dispatch({ selection: { anchor: from, head: from + 7 }, scrollIntoView: true });
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                    const selection = document.querySelector('.cm-selectionBackground');
+                    const bounds = selection?.getBoundingClientRect();
+                    const active = document.querySelector('.cm-activeLine');
+                    if (!bounds?.width || !active?.textContent.includes('test')) throw Error('selection or active line missing');
+                    const probe = document.querySelector('#selection-color-probe') ?? document.createElement('div');
+                    probe.id = 'selection-color-probe';
+                    probe.style.cssText = 'position:fixed;left:12px;bottom:48px;width:12px;height:12px;z-index:100;pointer-events:none';
+                    probe.style.backgroundColor = getComputedStyle(selection).backgroundColor;
+                    if (!probe.parentNode) document.body.append(probe);
+                    const reference = probe.getBoundingClientRect();
+                    const center = bounds.top + bounds.height / 2;
+                    const width = view.defaultCharacterWidth;
+                    return [[bounds.right - width * 2.5, center], [bounds.right + width * 1.5, center],
+                            [reference.left + reference.width / 2, reference.top + reference.height / 2]];
+                    """#, arguments: ["scheme": scheme, "line": line], contentWorld: .page)
+                guard let points = result as? [[CGFloat]], points.count == 3, points.allSatisfy({ $0.count == 2 }) else {
+                    throw Failure.check("invalid selection sample")
+                }
+                let snapshot: NSImage = try await withCheckedThrowingContinuation { continuation in
+                    app.web.takeSnapshot(with: nil) { image, error in
+                        if let image { continuation.resume(returning: image) }
+                        else { continuation.resume(throwing: error ?? Failure.check("missing editor snapshot")) }
+                    }
+                }
+                guard let tiff = snapshot.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff) else {
+                    throw Failure.check("invalid editor snapshot")
+                }
+                let size = app.web.bounds.size
+                let samples = points.compactMap { point in
+                    let x = Int(point[0] * CGFloat(bitmap.pixelsWide) / size.width)
+                    let y = Int(point[1] * CGFloat(bitmap.pixelsHigh) / size.height)
+                    return bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)
+                }
+                func matches(_ first: NSColor, _ second: NSColor) -> Bool {
+                    abs(first.redComponent - second.redComponent) < 0.02
+                        && abs(first.greenComponent - second.greenComponent) < 0.02
+                        && abs(first.blueComponent - second.blueComponent) < 0.02
+                }
+                try check(samples.count == 3 && matches(samples[0], samples[2]) && !matches(samples[1], samples[2]),
+                          "\(scheme) \(label): the selected pixels should use the selection color and the adjacent pixels should show the active line (\(samples))")
+            }
+        }
+        _ = try await app.web.callAsyncJavaScript("document.querySelector('#selection-color-probe')?.remove();", contentWorld: .page)
+        print("PASS selection is visible over active body, comment and code lines in light and dark appearances")
     }
 
     private static func testMarkdownFormatting(_ app: AppDelegate) async throws {

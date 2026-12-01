@@ -1,4 +1,4 @@
-:root{color-scheme:light;--ink:#302921;--muted:#89796e;--accent:#b95c1d;--paper:#fffdfa}*{box-sizing:border-box}html,body{height:100%;margin:0;background:transparent}body{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #d67530;outline-offset:2px}.app{height:100%;display:flex;flex-direction:column;background:var(--paper);border-radius:12px;overflow:hidden}.drag-bar{height:18px;flex:none;background:#fff0e2}header{height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff0e2;border-bottom:1px solid #f0dbc9}.nav,.actions{display:flex;align-items:center;gap:5px}.nav span{min-width:40px;text-align:center;font-size:11px;color:#967c69;font-variant-numeric:tabular-nums}button{border:0;background:transparent;border-radius:6px;padding:4px 8px;color:#8c5b39}.nav button,.actions button{font-size:20px;line-height:22px;min-width:30px}.actions button:hover,.nav button:hover,button[aria-pressed=true]{background:#f9ddc6;color:#773f1d}button:disabled{opacity:.35;cursor:default}main{min-height:0;flex:1;display:flex;flex-direction:column}.editor{flex:1;min-height:0;overflow:auto}.editor .cm-editor{height:100%;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:var(--editor-font-size,14px);line-height:1.65}.cm-scroller{overflow:auto}.editor .cm-editor .cm-scroller{font-family:var(--editor-font-family,monospace);line-height:inherit}.cm-content{padding:22px 28px 1.7em!important}.cm-editor.cm-focused{outline:none}.cm-cursor{border-left-color:#c66522!important}.cm-selectionBackground{background:#f8d7bc!important}.cm-activeLine{background:#fff5ec!important}footer{height:38px;padding:0 18px;display:flex;align-items:center;gap:12px;border-top:1px solid #f3e8df;color:#a38e7e;font-size:11px}.mode{color:#ad561e;font-weight:700;min-width:55px}.hint{margin-left:auto}#save.error{color:#b63e3e}[hidden]{display:none!important}
+:root{color-scheme:light;--ink:#302921;--muted:#89796e;--accent:#b95c1d;--paper:#fffdfa}*{box-sizing:border-box}html,body{height:100%;margin:0;background:transparent}body{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #d67530;outline-offset:2px}.app{height:100%;display:flex;flex-direction:column;background:var(--paper);border-radius:12px;overflow:hidden}.drag-bar{height:18px;flex:none;background:#fff0e2}header{height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff0e2;border-bottom:1px solid #f0dbc9}.nav,.actions{display:flex;align-items:center;gap:5px}.nav span{min-width:40px;text-align:center;font-size:11px;color:#967c69;font-variant-numeric:tabular-nums}button{border:0;background:transparent;border-radius:6px;padding:4px 8px;color:#8c5b39}.nav button,.actions button{font-size:20px;line-height:22px;min-width:30px}.actions button:hover,.nav button:hover,button[aria-pressed=true]{background:#f9ddc6;color:#773f1d}button:disabled{opacity:.35;cursor:default}main{min-height:0;flex:1;display:flex;flex-direction:column}.editor{flex:1;min-height:0;overflow:auto}.editor .cm-editor{height:100%;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:var(--editor-font-size,14px);line-height:1.65}.cm-scroller{overflow:auto}.editor .cm-editor .cm-scroller{font-family:var(--editor-font-family,monospace);line-height:inherit}.cm-content{padding:22px 28px 1.7em!important}.cm-editor.cm-focused{outline:none}.cm-cursor{border-left-color:#c66522!important}.cm-selectionBackground{background:#f8d7bc!important}footer{height:38px;padding:0 18px;display:flex;align-items:center;gap:12px;border-top:1px solid #f3e8df;color:#a38e7e;font-size:11px}.mode{color:#ad561e;font-weight:700;min-width:55px}.hint{margin-left:auto}#save.error{color:#b63e3e}[hidden]{display:none!important}
 
 .task-checkbox{--task-tone:var(--ui-button);display:inline-grid;place-items:center;vertical-align:middle;inline-size:max(1rem,1em);block-size:max(1rem,1em);padding:0;margin-inline:.125rem;border-radius:50%;cursor:pointer}
 .task-checkbox:hover,.task-checkbox[aria-checked="true"]{--task-tone:var(--ui-accent)}
@@ -103,13 +103,13 @@ button{color:var(--ui-button,#8c5b39)}button:focus-visible{outline-color:var(--u
 header button{color:var(--ui-chrome-ink,#8c5b39)}
 header button:focus-visible{outline-color:var(--ui-chrome-accent,#b95c1d)}
 header :is(.nav,.actions) button:is(:hover,[aria-pressed=true]){background:var(--ui-chrome-hover,#f9ddc6);color:var(--ui-chrome-accent,#b95c1d)}
-.cm-cursor{border-left-color:var(--ui-cursor,#c66522)!important}.cm-selectionBackground{background:var(--ui-selection,#f8d7bc)!important}.cm-activeLine{background:rgba(var(--ui-active-rgb,255,245,236),var(--ui-opacity,1))!important}
+.cm-cursor{border-left-color:var(--ui-cursor,#c66522)!important}.cm-selectionBackground{background:var(--ui-selection,#f8d7bc)!important}
 .mode{color:var(--ui-chrome-accent,#b95c1d)}
 .cm-line.cm-note-comment,.cm-line.cm-note-comment span{color:var(--ui-muted,#89796e)!important}.insights{background:var(--ui-active,#fff5ec);border-color:var(--ui-border,#f0dbc9);color:var(--ui-button,#8c5b39)}.calculation-result{color:var(--ui-accent,#b95c1d)}
 
 /* Body comments are annotations, while comments inside blocks keep their own styling. */
-.editor .cm-editor .cm-line.cm-note-comment-body{background:rgba(var(--ui-bar-rgb,255,240,226),calc(var(--ui-opacity,1)*.65))!important;border-radius:6px;padding-top:4px;padding-bottom:4px}
-.editor .cm-editor .cm-line.cm-note-comment-body.cm-activeLine{background:rgba(var(--ui-bar-rgb,255,240,226),calc(var(--ui-opacity,1)*.9))!important}
+.editor .cm-editor .cm-line.cm-note-comment-body{--line-background:rgba(var(--ui-bar-rgb,255,240,226),calc(var(--ui-opacity,1)*.65));border-radius:6px;padding-top:4px;padding-bottom:4px}
+.editor .cm-editor .cm-line.cm-note-comment-body.cm-activeLine{--line-background:rgba(var(--ui-bar-rgb,255,240,226),calc(var(--ui-opacity,1)*.9))}
 .editor .cm-editor .cm-line.cm-note-comment-body + .cm-line.cm-note-comment-body{border-top-left-radius:0;border-top-right-radius:0;padding-top:1px}
 .editor .cm-editor .cm-line.cm-note-comment-body:has(+ .cm-line.cm-note-comment-body){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:1px}
 .cm-line.cm-note-comment-body,.cm-line.cm-note-comment-body span{font-style:normal!important}
@@ -130,15 +130,17 @@ header :is(.nav,.actions) button:is(:hover,[aria-pressed=true]){background:var(-
 .cm-code-line .cm-markdown-code-token.tok-url { text-decoration:underline!important; }
 .cm-code-line .cm-markdown-code-token.tok-monospace { color:var(--syntax-string)!important; }
 .cm-code-line .cm-markdown-code-token.tok-strikethrough { text-decoration:line-through!important; }
-/* CodeMirror draws selections in a layer behind the text. Paint the code
-   surface below that layer so an opaque theme cannot hide a selection. */
-.editor .cm-content .cm-code-line { position:relative; color:var(--syntax-foreground); }
-.editor .cm-content .cm-code-line::before {
-  content:""; position:absolute; inset:0; z-index:-10; pointer-events:none;
-  background:var(--syntax-background); border-radius:inherit;
+/* Paint line fills below CodeMirror's selection layer and text. */
+.editor .cm-content .cm-line:is(.cm-activeLine,.cm-note-comment-body,.cm-code-line) {
+  position:relative; background:transparent!important;
 }
-.editor .cm-content .cm-code-line.cm-activeLine { background:transparent!important; }
-.editor .cm-content .cm-code-line.cm-activeLine::before { background:var(--syntax-active); }
+.editor .cm-content .cm-line:is(.cm-activeLine,.cm-note-comment-body,.cm-code-line)::before {
+  content:""; position:absolute; inset:0; z-index:-10; pointer-events:none;
+  background:var(--line-background); border-radius:inherit;
+}
+.cm-line.cm-activeLine { --line-background:rgba(var(--ui-active-rgb,255,245,236),var(--ui-opacity,1)); }
+.editor .cm-content .cm-code-line { --line-background:var(--syntax-background); color:var(--syntax-foreground); }
+.editor .cm-content .cm-code-line.cm-activeLine { --line-background:var(--syntax-active); }
 .editor .cm-editor .cm-content .cm-code-numbered-line {
   position:relative;
   padding-inline-start:calc(var(--code-number-width) + 1.5em);

@@ -1800,7 +1800,7 @@ final class NativeCodeEditingTest {
                   body.classList.toggle('cm-activeLine',selected);
                   probe.style.backgroundColor=`rgba(${root.getPropertyValue('--ui-bar-rgb')}, ${selected ? .9 : .65})`;
                   const style=getComputedStyle(body);
-                  if(style.backgroundColor!==getComputedStyle(probe).backgroundColor) errors.push(theme+': comment background');
+                  if(getComputedStyle(body,'::before').backgroundColor!==getComputedStyle(probe).backgroundColor) errors.push(theme+': comment background');
                   if(style.boxShadow!=='none' || parseFloat(style.paddingTop)<4 || parseFloat(style.paddingBottom)<4) errors.push(theme+': comment spacing or stripe');
                 }
                 body.classList.toggle('cm-activeLine',active); probe.remove();
