@@ -21,7 +21,7 @@ import { checklistToggleChange } from './tasks.js';
 const plain = event => !event.metaKey && !event.ctrlKey && !event.altKey;
 const consume = event => { event.preventDefault(); event.stopPropagation(); };
 
-const escapeInterval = 600;
+const escapeInterval = 963;
 let vimDoubleEscape = true;
 let escapeDeadline = 0, escapeTimer;
 export function setVimDoubleEscape(enabled) {

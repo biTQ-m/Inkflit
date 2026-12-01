@@ -1653,7 +1653,7 @@ final class NativeCodeEditingTest {
                     })()
                     """) { [self] in
                     guard app.window.isVisible else { fail("first Escape hid the Vim window") }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [self] in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) { [self] in
                         app.web.evaluateJavaScript("document.getElementById('escape-hint').hidden") { [self] value, error in
                             guard error == nil, value as? Bool == true, app.window.isVisible else { fail("Escape hint did not expire") }
                             confirmVimEscape()
@@ -1667,27 +1667,32 @@ final class NativeCodeEditingTest {
         key(53, "\u{1b}")
         waitForJavaScript("!document.getElementById('escape-hint').hidden") { [self] in
             guard app.window.isVisible else { fail("an expired Escape counted toward hiding the window") }
-            key(53, "\u{1b}")
-            later { [self] in
-                guard !app.window.isVisible else { fail("two quick Escapes did not hide the Vim window") }
-                print("PASS native Vim Normal Escape waits for two presses within 600 ms")
-                app.showSettings()
-                guard let settings = app.settingsController else { fail("settings missing") }
-                settings.testSelectSettingsTab(2)
-                settings.testToggleVimDoubleEscape()
-                guard !app.vimDoubleEscape() else { fail("single Escape preference was not saved") }
-                settings.window?.orderOut(nil)
-                testSingleEscapeInVim { [self] in
-                    app.updateVimEnabled(false)
-                    focusNoteEditor { [self] in
-                        waitForJavaScript("document.getElementById('mode').hidden") { [self] in
-                            key(53, "\u{1b}")
-                            later { [self] in
-                                guard !app.window.isVisible else { fail("Escape did not hide the window with Vim disabled") }
-                                print("PASS native single Escape hides the window with Vim off")
-                                app.restoreInputSource(); exit(0)
-                            }
-                        }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.78) { [self] in
+                key(53, "\u{1b}")
+                later { [self] in
+                    guard !app.window.isVisible else { fail("two Escapes inside the revised interval did not hide the Vim window") }
+                    print("PASS native Vim Normal Escape confirms before the hint expires")
+                    testSingleEscapePreference()
+                }
+            }
+        }
+    }
+    private func testSingleEscapePreference() {
+        app.showSettings()
+        guard let settings = app.settingsController else { fail("settings missing") }
+        settings.testSelectSettingsTab(2)
+        settings.testToggleVimDoubleEscape()
+        guard !app.vimDoubleEscape() else { fail("single Escape preference was not saved") }
+        settings.window?.orderOut(nil)
+        testSingleEscapeInVim { [self] in
+            app.updateVimEnabled(false)
+            focusNoteEditor { [self] in
+                waitForJavaScript("document.getElementById('mode').hidden") { [self] in
+                    key(53, "\u{1b}")
+                    later { [self] in
+                        guard !app.window.isVisible else { fail("Escape did not hide the window with Vim disabled") }
+                        print("PASS native single Escape hides the window with Vim off")
+                        app.restoreInputSource(); exit(0)
                     }
                 }
             }

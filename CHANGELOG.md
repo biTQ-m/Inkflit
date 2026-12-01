@@ -132,7 +132,7 @@ The DMG requires Apple Silicon and macOS 13 or later. The app is ad hoc signed a
 - Browse unit suggestions by category. Category names support fuzzy search, and Esc returns from a snippet submenu with the previous query and selection restored.
 - Math expressions use the code theme for highlighting. Variable definitions and references match code variables, currency codes match units, and trailing equals signs use the operator style.
 - Use GitHub, Solarized, and One Light / One Dark for code highlighting and previews. Each theme follows Inkflit’s appearance. Old theme IDs fall back to GitHub.
-- By default, press Esc twice within 0.6 seconds to hide the window in Vim Normal mode. The first press shows a hint.
+- By default, press Esc twice to hide the window in Vim Normal mode. The first press shows a hint.
 - Use the current accent color for the Esc hint and a darker background in Dark mode.
 - Match the status bar background to the toolbar across themes and window opacities.
 - With Vim off, align the note's creation time to the left and the keyboard shortcut to the right of the status bar.
