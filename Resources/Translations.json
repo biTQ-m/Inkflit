@@ -1680,10 +1680,10 @@
     "ja": "コード言語"
   },
   "editor.chooseCodeLanguage": {
-    "en": "Choose code language ⌘⌥L",
-    "zh-Hans": "选择代码语言 ⌘⌥L",
-    "zh-Hant": "選擇程式語言 ⌘⌥L",
-    "ja": "コード言語を選択 ⌘⌥L"
+    "en": "Choose code language ⌘⇧L",
+    "zh-Hans": "选择代码语言 ⌘⇧L",
+    "zh-Hant": "選擇程式語言 ⌘⇧L",
+    "ja": "コード言語を選択 ⌘⇧L"
   },
   "editor.searchCodeLanguage": {
     "en": "Search languages",

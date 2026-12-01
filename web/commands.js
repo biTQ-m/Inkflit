@@ -82,9 +82,9 @@ const editorCommands = [
   } },
   { id: 'delete-block', label: 'palette.deleteBlock', group: edit, aliases: ['delete current feature block', '删除块', '刪除區塊'], key: 'd', shift: true, phase: 'before-menu', capture: true,
     when: editor => !!currentBlockScope(editor.state), run: deleteCurrentBlock },
-  { id: 'code-language', label: 'palette.chooseCodeLanguage', group: edit, aliases: ['choose code block language', '代码语言', '程式碼語言'], key: 'l', code: 'KeyL', alt: true, phase: 'before-menu', closePalette: true,
+  { id: 'code-language', label: 'palette.chooseCodeLanguage', group: edit, aliases: ['choose code block language', '代码语言', '程式碼語言'], key: 'l', code: 'KeyL', shift: true, phase: 'before-menu', closePalette: true,
     keyboardWhen: focused, when: editor => !!currentLanguageScope(editor.state), run: openCurrentLanguageMenu },
-  { id: 'expand-syntax-selection', key: 'i', code: 'KeyI', alt: true, phase: 'after-menu', repeat: true,
+  { id: 'expand-syntax-selection', key: 'i', code: 'KeyI', shift: true, phase: 'after-menu', repeat: true,
     keyboardWhen: focusedWithoutMenus, run: selectParentSyntax },
   ...[
     ['bold', 'palette.markdownBold', ['toggle bold'], 'b', false],

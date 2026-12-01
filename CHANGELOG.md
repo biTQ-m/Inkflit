@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-01
+
+### Added
+
+- Use `⌘B`, `⌘I`, and `⌘⇧X` to toggle bold, italic, and strikethrough in Markdown note text. Use `⌘⇧7` and `⌘⇧8` for numbered and bulleted lists, and choose heading levels or blockquotes from the command palette.
+- Render strikethrough directly in note text. Formatting across multiple lines can be undone in one step.
+
+### Changed
+
+- Use `⌘⇧L` to search code block languages and `⌘⇧I` to expand the syntax selection.
+
+### Fixed
+
+- Keep selected text visible above the active-line highlight in body text, comments, and code in light and dark appearances.
+
 ## [0.6.1] - 2026-12-01
 
 ### Added

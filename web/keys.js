@@ -47,7 +47,7 @@ function vimEscapeToHide() {
 }
 
 // Palette shortcuts toggle their panel from anywhere, switching away from any open panel.
-// An open palette handles its own keys; editor tools at the cursor (⌘⌥L, ⌘O)
+// An open palette handles its own keys; editor tools at the cursor (⌘⇧L, ⌘O)
 // close it instead of being swallowed. Returns true when the key is done.
 function palettesKey(event) {
   if (runShortcut(event, 'palette')) { consume(event); return true; }

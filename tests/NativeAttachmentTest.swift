@@ -432,6 +432,8 @@ enum NativeAttachmentTest {
             assert(struck && getComputedStyle(struck).textDecorationLine.includes('line-through'), 'strikethrough displays in note text');
             select(4);
             key('ˆ', { altKey: true, code: 'KeyI' });
+            assert(view.state.selection.main.empty, 'the Option shortcut no longer expands selection');
+            key('I', { shiftKey: true, code: 'KeyI' });
             assert(!view.state.selection.main.empty && view.state.doc.line(1).text === '~~sentence~~', 'syntax selection uses its own shortcut');
 
             select(view.state.doc.line(3).from, view.state.doc.line(4).to);
@@ -490,6 +492,8 @@ enum NativeAttachmentTest {
             key('l', { metaKey: true });
             assert(menu.hidden, 'the old shortcut no longer opens the picker');
             key('¬', { metaKey: true, altKey: true, code: 'KeyL' });
+            assert(menu.hidden, 'the Option shortcut no longer opens the picker');
+            key('L', { metaKey: true, shiftKey: true, code: 'KeyL' });
             assert(!menu.hidden && document.activeElement === input, 'the keyboard shortcut also focuses search');
             key('ArrowDown');
             assert(options()[1].getAttribute('aria-selected') === 'true', 'arrow keys move the selection');

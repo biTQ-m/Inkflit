@@ -59,8 +59,8 @@ test('Markdown and code-language shortcuts each have one binding across command 
     ['X', 'KeyX', true, false, 'markdown-strike', '⌘⇧X'],
     ['&', 'Digit7', true, false, 'markdown-ordered', '⌘⇧7'],
     ['*', 'Digit8', true, false, 'markdown-bullet', '⌘⇧8'],
-    ['ˆ', 'KeyI', false, true, 'expand-syntax-selection', '⌘⌥I'],
-    ['¬', 'KeyL', false, true, 'code-language', '⌘⌥L'],
+    ['I', 'KeyI', true, false, 'expand-syntax-selection', '⌘⇧I'],
+    ['L', 'KeyL', true, false, 'code-language', '⌘⇧L'],
     ['7', 'Digit7', false, false, 'note-position-7', '⌘7'],
     ['8', 'Digit8', false, false, 'note-position-8', '⌘8']
   ]) {
