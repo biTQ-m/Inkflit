@@ -80,6 +80,8 @@ Use `⌘B`, `⌘I` and `⌘⇧X` for bold, italic and strikethrough. Use `⌘⇧
 
 Vim mode is enabled by default. Turn it off in Settings → Edit to type directly; `Esc` then hides an unpinned window and `⌘Z` / `⌘⇧Z` undo and redo.
 
+**Sync Vim clipboard with macOS** in Settings → Edit is off by default. When enabled, `yy` and `dd` copy text to the system clipboard, and `p` and `P` paste the latest text, including text copied in other apps. Use `"+yy`, `"+dd`, or `"+p` for one-time clipboard access with sync off.
+
 Vim is provided by CodeMirror and `@replit/codemirror-vim`; it is not Neovim and does not load vimrc. Undo history is retained per note while the app runs, but not after exit. Normal mode temporarily switches to an ASCII input source and restores the previous input method in insert mode or when the window loses focus. An active IME candidate is cancelled before Esc leaves insert mode.
 
 The command palette accepts command names and keywords. Commands you have used are ordered by last use, most recent first. Use ↑ / ↓ to select, Return to run, and Esc to close. It includes note actions and settings for Vim, interface and code colors, indentation, and language. After a deletion, each notice has its own 12-second timer; `⌘U` restores the highlighted most recently deleted note, or you can click a specific notice.

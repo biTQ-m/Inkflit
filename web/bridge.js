@@ -10,6 +10,7 @@ import { notesOperation } from './automation.js';
 import { setUserSnippets, setSnippetPreferences, settingsSnippetControls, settingsSnippetPlaceholders } from './snippet-completion.js';
 import { closeBlockMenu } from './block-menu.js';
 import { closeLanguageMenu } from './language-menu.js';
+import { setVimClipboardSync } from './vim-clipboard.js';
 import { normalizeIndentation } from './code-editing.js';
 import { setCodeLineNumbers } from './code-line-numbers.js';
 import { applyCodeTheme, codeThemes } from './code-themes.js';
@@ -113,6 +114,7 @@ export function installBridge() {
     // Settings
     setLanguage: applyLanguage,
     setVimEnabled,
+    setVimClipboardSync,
     setVimDoubleEscape,
     setCodeIndentation: value => { app.codeIndentation = normalizeIndentation(value); },
     setCodeLineNumbers,

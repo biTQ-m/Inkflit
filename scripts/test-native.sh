@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/native-test-common.sh
 setup_native_test inkflit-native-test nativetest InkflitNativeTest.app
-python3 - "$test_dir/attachments-store" "$test_app/Contents/MacOS/Inkflit" <<'PY'
+python3 - "$test_dir/attachments-store" "$test_app/Contents/MacOS/Inkflit" "${1:-}" <<'PY'
 import base64, json, os, pathlib, subprocess, sys
 root = pathlib.Path(sys.argv[1])
 (root / 'notes').mkdir(parents=True)
@@ -19,13 +19,15 @@ for name in ('backups', 'trash'):
 }), encoding='utf-8')
 env = {**os.environ, 'INKFLIT_ISOLATED_TEST': '1', 'INKFLIT_FILE_STORAGE_TEST': '1',
        'INKFLIT_ATTACHMENT_TEST': '1', 'INKFLIT_DATA_PATH': str(root / 'index.json')}
+if sys.argv[3] == '--vim-clipboard':
+    env['INKFLIT_VIM_CLIPBOARD_TEST'] = '1'
 try:
     result = subprocess.run([sys.argv[2]], env=env, timeout=25)
 except subprocess.TimeoutExpired:
-    sys.exit('FAIL: native attachment test timed out')
+    sys.exit('FAIL: native editor test timed out')
 sys.exit(result.returncode)
 PY
-if [[ "$#" -gt 0 && "$1" == "--attachments" ]]; then exit 0; fi
+if [[ "${1:-}" == "--attachments" || "${1:-}" == "--vim-clipboard" ]]; then exit 0; fi
 for indentation in spaces2 spaces4 tabs; do
   python3 - "$test_dir/notes.json" <<'PY'
 import json, sys

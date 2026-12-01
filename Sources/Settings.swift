@@ -324,6 +324,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     private let aboutVersion = NSTextField(labelWithString: "")
     private let vimSwitch = OrangeSwitch(frame: .zero)
     private let vimDoubleEscapeSwitch = OrangeSwitch(frame: .zero)
+    private let vimClipboardSwitch = OrangeSwitch(frame: .zero)
     private let indentation = NSPopUpButton(frame: .zero, pullsDown: false)
     private let codeLineNumbersSwitch = OrangeSwitch(frame: .zero)
     private let relativeCodeLineNumbersSwitch = OrangeSwitch(frame: .zero)
@@ -364,6 +365,8 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     private let setVimEnabled: (Bool) -> Void
     private let getVimDoubleEscape: () -> Bool
     private let setVimDoubleEscape: (Bool) -> Void
+    private let getVimClipboardSync: () -> Bool
+    private let setVimClipboardSync: (Bool) -> Void
     private let getIndentation: () -> String
     private let setIndentation: (String) -> Void
     private let getCodeLineNumbers: () -> CodeLineNumberPreferences
@@ -385,6 +388,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         getStorage: @escaping () -> String, changeStorage: @escaping (URL, @escaping (String?) -> Void) -> Void,
         getVimEnabled: @escaping () -> Bool, setVimEnabled: @escaping (Bool) -> Void,
         getVimDoubleEscape: @escaping () -> Bool, setVimDoubleEscape: @escaping (Bool) -> Void,
+        getVimClipboardSync: @escaping () -> Bool, setVimClipboardSync: @escaping (Bool) -> Void,
         getIndentation: @escaping () -> String, setIndentation: @escaping (String) -> Void,
         getCodeLineNumbers: @escaping () -> CodeLineNumberPreferences, setCodeLineNumbers: @escaping (CodeLineNumberPreferences) -> Void,
         getTheme: @escaping () -> String, setTheme: @escaping (String) -> Void,
@@ -398,6 +402,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         self.getStorage = getStorage; self.changeStorage = changeStorage
         self.getVimEnabled = getVimEnabled; self.setVimEnabled = setVimEnabled
         self.getVimDoubleEscape = getVimDoubleEscape; self.setVimDoubleEscape = setVimDoubleEscape
+        self.getVimClipboardSync = getVimClipboardSync; self.setVimClipboardSync = setVimClipboardSync
         self.getIndentation = getIndentation; self.setIndentation = setIndentation
         self.getCodeLineNumbers = getCodeLineNumbers; self.setCodeLineNumbers = setCodeLineNumbers
         self.getTheme = getTheme; self.setTheme = setTheme
@@ -595,6 +600,9 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         vimDoubleEscapeSwitch.target = self; vimDoubleEscapeSwitch.action = #selector(vimDoubleEscapeChanged)
         vimDoubleEscapeSwitch.setAccessibilityLabel(L("settings.vimDoubleEscape"))
         let vimEscapeSection = section(L("settings.vimDoubleEscape"), icon: "escape", detail: L("settings.vimDoubleEscapeDetail"), controls: vimDoubleEscapeSwitch)
+        vimClipboardSwitch.target = self; vimClipboardSwitch.action = #selector(vimClipboardChanged)
+        vimClipboardSwitch.setAccessibilityLabel(L("settings.vimClipboardSync"))
+        let vimClipboardSection = section(L("settings.vimClipboardSync"), icon: "clipboard", detail: L("settings.vimClipboardSyncDetail"), controls: vimClipboardSwitch)
         for (title, value) in [(L("settings.indentTwoSpaces"), "spaces2"), (L("settings.indentFourSpaces"), "spaces4"), ("Tab", "tabs")] {
             indentation.addItem(withTitle: title); indentation.lastItem?.representedObject = value
         }
@@ -674,7 +682,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
             (.appearance, page([group(L("settings.groupStyle"), [colorSchemeSection, uiThemeSection, typographySection]),
                                 group(L("settings.groupWindow"), [paperSection, textureStrengthSection, opacitySection, blurSection, sizeSection]),
                                 group(nil, [themeGroup])])),
-            (.edit, page([group("Vim", [vimSection, vimEscapeSection]),
+            (.edit, page([group("Vim", [vimSection, vimEscapeSection, vimClipboardSection]),
                           group(L("settings.groupCodeEditing"), [indentSection, codeLineNumbers, relativeLineNumbers])])),
             (.snippets, page([group(nil, [snippetsSection]), snippetsEditor])),
             (.data, page([group(nil, [storageSection]), group(L("settings.groupRecovery"), [backupSection, historySection, trashSection, rebuildSection])])),
@@ -829,6 +837,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         shortcut.displayValue = getShortcut()
         vimSwitch.state = getVimEnabled() ? .on : .off
         vimDoubleEscapeSwitch.state = getVimDoubleEscape() ? .on : .off
+        vimClipboardSwitch.state = getVimClipboardSync() ? .on : .off
         if let index = indentation.itemArray.firstIndex(where: { ($0.representedObject as? String) == getIndentation() }) { indentation.selectItem(at: index) }
         applyCodeLineNumberControls(getCodeLineNumbers())
         if let index = themePicker.itemArray.firstIndex(where: { ($0.representedObject as? String) == getTheme() }) { themePicker.selectItem(at: index) }
@@ -926,6 +935,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     }
     @objc private func vimChanged() { setVimEnabled(vimSwitch.state == .on) }
     @objc private func vimDoubleEscapeChanged() { setVimDoubleEscape(vimDoubleEscapeSwitch.state == .on) }
+    @objc private func vimClipboardChanged() { setVimClipboardSync(vimClipboardSwitch.state == .on) }
     @objc private func indentationChanged() {
         guard let value = indentation.selectedItem?.representedObject as? String else { return }
         setIndentation(value)
@@ -979,7 +989,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         let accent = UIThemes.accent(theme)
         sidebar.accent = accent
         symbols.forEach { $0.contentTintColor = accent }
-        for toggle in [loginSwitch, updateSwitch, vimSwitch, vimDoubleEscapeSwitch, codeLineNumbersSwitch, relativeCodeLineNumbersSwitch] {
+        for toggle in [loginSwitch, updateSwitch, vimSwitch, vimDoubleEscapeSwitch, vimClipboardSwitch, codeLineNumbersSwitch, relativeCodeLineNumbersSwitch] {
             toggle.accentColor = accent
         }
         sliderTicks.forEach { $0.accentColor = accent }
@@ -1122,11 +1132,12 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
             return views.allSatisfy { page.bounds.insetBy(dx: -1, dy: -1).contains($0.convert($0.bounds, to: page)) }
         }
         return fits([colorSchemePicker, editorFontPicker, editorSizePicker, paperPicker, textureStrengthSlider, resetWindowSizeButton, previewBox], on: .appearance)
-            && fits([vimSwitch, vimDoubleEscapeSwitch, indentation, codeLineNumbersSwitch, relativeCodeLineNumbersSwitch], on: .edit)
+            && fits([vimSwitch, vimDoubleEscapeSwitch, vimClipboardSwitch, indentation, codeLineNumbersSwitch, relativeCodeLineNumbersSwitch], on: .edit)
     }
     func testResetWindowSize() { resetWindowSizeButton.performClick(nil) }
     func testToggleVim() { vimSwitch.performClick(nil) }
     func testToggleVimDoubleEscape() { vimDoubleEscapeSwitch.performClick(nil) }
+    func testToggleVimClipboard() { vimClipboardSwitch.performClick(nil) }
     func testSnippetsEditor() -> SnippetsEditor { snippetsEditor }
     func testTabCount() -> Int { tabs.numberOfTabViewItems }
     func testSettingsNavigation() -> Bool {

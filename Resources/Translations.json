@@ -1217,6 +1217,18 @@
     "zh-Hant": "連按兩次 Esc 收起視窗",
     "ja": "Esc を 2 回押して隠す"
   },
+  "settings.vimClipboardSync": {
+    "en": "Sync Vim clipboard with macOS",
+    "zh-Hans": "Vim 剪贴板与系统同步",
+    "zh-Hant": "Vim 剪貼簿與系統同步",
+    "ja": "Vim と macOS のクリップボードを同期"
+  },
+  "settings.vimClipboardSyncDetail": {
+    "en": "Yank and delete text to the system clipboard. Put reads the latest copied text.",
+    "zh-Hans": "复制、删除时写入系统剪贴板，粘贴时读取最新文本。",
+    "zh-Hant": "複製、刪除時寫入系統剪貼簿，貼上時讀取最新文字。",
+    "ja": "ヤンクと削除でシステムのクリップボードに書き込み、貼り付け時に最新のテキストを読み込みます。"
+  },
   "settings.vimDoubleEscapeDetail": {
     "en": "Only in Vim Normal mode",
     "zh-Hans": "仅在 Vim Normal 模式下生效",

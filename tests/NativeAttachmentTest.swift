@@ -7,13 +7,17 @@ enum NativeAttachmentTest {
 
     static func start(_ app: AppDelegate) {
         Task {
+            let clipboardOnly = ProcessInfo.processInfo.environment["INKFLIT_VIM_CLIPBOARD_TEST"] == "1"
             do {
-                try await run(app)
-                print("PASS note-local attachments, trash recovery, hover thumbnails, cursor boundaries, commands and list, and hiding after a failed save")
+                if !clipboardOnly {
+                    try await run(app)
+                    print("PASS note-local attachments, trash recovery, hover thumbnails, cursor boundaries, commands and list, and hiding after a failed save")
+                }
+                try await testVimClipboard(app)
                 app.restoreInputSource()
                 exit(0)
             } catch {
-                fputs("FAIL attachments: \(error as NSError)\n", stderr)
+                fputs("FAIL native editor: \(error)\n", stderr)
                 app.restoreInputSource()
                 exit(1)
             }
@@ -345,6 +349,108 @@ enum NativeAttachmentTest {
         try await testMarkdownFormatting(app)
         try await testCodeLanguagePicker(app)
         try await testVersionBrowser(app, root: root)
+    }
+
+    private static func testVimClipboard(_ app: AppDelegate) async throws {
+        let pasteboard = NSPasteboard.withUniqueName()
+        app.testVimPasteboard = pasteboard
+        defer {
+            app.testVimPasteboard = nil
+            pasteboard.releaseGlobally()
+        }
+        let original = "first\nsecond\nthird"
+        func prepare() async throws {
+            _ = try await app.web.callAsyncJavaScript(#"""
+                await window.inkflitNotesOperation({ action: 'replace', id: 'picker', content });
+                window.inkflitSelectNote('picker', true);
+                window.setVimEnabled(true);
+                window.focusEditor();
+                const view = document.querySelector('.cm-content').cmTile.root.view;
+                view.dispatch({ selection: { anchor: 0 } });
+                """#, arguments: ["content": original], contentWorld: .page)
+        }
+        @discardableResult func press(_ keys: String) async throws -> String {
+            let result = try await app.web.callAsyncJavaScript(#"""
+                const view = document.querySelector('.cm-content').cmTile.root.view;
+                for (const key of keys) view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+                return view.state.doc.toString();
+                """#, arguments: ["keys": keys.map(String.init)], contentWorld: .page)
+            return result as? String ?? ""
+        }
+        func externalCopy(_ text: String) throws {
+            pasteboard.clearContents()
+            try check(pasteboard.setString(text, forType: .string), "could not write external clipboard fixture")
+        }
+        func expectClipboard(_ value: String) throws {
+            let actual = pasteboard.string(forType: .string)
+            try check(actual == value, "expected clipboard \(value.debugDescription), got \(String(describing: actual))")
+        }
+
+        try check(!app.vimClipboardSync(), "Vim clipboard sync defaults to off")
+        try externalCopy("outside")
+        try await prepare()
+        try await press("yy")
+        try expectClipboard("outside")
+        let internalPut = try await press("p")
+        try check(internalPut == "first\nfirst\nsecond\nthird", "regular put uses the Vim register with sync off")
+        try await press("dd")
+        try expectClipboard("outside")
+
+        try await prepare()
+        try await press("\"+yy")
+        try expectClipboard("first\n")
+        try await press("j\"+dd")
+        try expectClipboard("second\n")
+        let explicitPut = try await press("\"+P")
+        try check(explicitPut == original, "explicit system put preserves the deleted line's shape")
+        try externalCopy("outside")
+        try await prepare()
+        let explicitExternalPut = try await press("\"+p")
+        try check(explicitExternalPut == "foutsideirst\nsecond\nthird", "explicit system put reads external text with sync off")
+
+        app.showSettings()
+        guard let settings = app.settingsController else { throw Failure.check("Settings unavailable") }
+        settings.select(.edit)
+        settings.testToggleVimClipboard()
+        try check(app.vimClipboardSync(), "the Edit setting enables clipboard syncing")
+        settings.close()
+        app.showWindow()
+        try await prepare()
+        try await press("yy")
+        try expectClipboard("first\n")
+        try await press("jdd")
+        try expectClipboard("second\n")
+        let syncedPut = try await press("P")
+        try check(syncedPut == original, "system put restores a linewise deletion")
+
+        try await press("Gdd")
+        try expectClipboard("third\n")
+        let finalLinePut = try await press("p")
+        try check(finalLinePut == original, "deleting the final line copies it without the preceding separator")
+
+        try externalCopy("keep this")
+        try await prepare()
+        try await press("\"ayy\"_dd")
+        try expectClipboard("keep this")
+        let namedPut = try await press("\"aP")
+        try check(namedPut == original, "named registers and the black-hole register remain independent")
+
+        try await prepare()
+        app.hideWindow()
+        for _ in 0..<100 where app.window.isVisible { try await Task.sleep(for: .milliseconds(20)) }
+        try check(!app.window.isVisible, "the note hides before the external copy")
+        try externalCopy("latest\r\nlast\r\n")
+        app.showWindow()
+        let freshPut = try await press("p")
+        try check(freshPut == "first\nlatest\nlast\nsecond\nthird", "reopening and pressing p reads the latest external text")
+        let undone = try await press("u")
+        try check(undone == original, "a system paste is one Vim undo step")
+
+        app.showSettings()
+        settings.testToggleVimClipboard()
+        try check(!app.vimClipboardSync(), "the Edit setting turns syncing off again")
+        settings.close()
+        print("PASS Vim clipboard preferences, explicit registers, linewise paste, and latest external text after reopening")
     }
 
     private static func testSelectionVisibility(_ app: AppDelegate) async throws {

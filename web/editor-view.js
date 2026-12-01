@@ -192,13 +192,6 @@ export function refreshBlockResults() {
 }
 setRateListener(refreshBlockResults);
 
-// Vim yanks bypass CodeMirror's clipboard filter, so filter their selected text too.
-const registers = Vim.getRegisterController();
-const originalPushText = registers.pushText;
-registers.pushText = function (name, operator, text, linewise, blockwise) {
-  if (app.editor && typeof text === 'string') text = visibleCopiedText(text, app.editor.state);
-  return originalPushText.call(this, name, operator, text, linewise, blockwise);
-};
 Vim.defineEx('write', 'w', () => { if (app.state) persist(true); });
 Vim.defineMotion('moveByCharacters', attachmentCharMotion);
 const findVimKey = Vim.findKey;

@@ -63,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     var testSaveTimes: [TimeInterval] = []
     var testAutomationCallbacks: [URL] = []
     var testCodePasteboard: NSPasteboard?
+    var testVimPasteboard: NSPasteboard?
     var testRecoveryBrowser: RecoveryBrowser? { recoveryBrowser }
     #endif
     var requireExistingStorage = false
@@ -334,6 +335,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     private func syncVimDoubleEscape() {
         web.evaluateJavaScript("window.setVimDoubleEscape?.(\(vimDoubleEscape() ? "true" : "false"))", completionHandler: nil)
     }
+    func vimClipboardSync() -> Bool { UserDefaults.standard.bool(forKey: "vimClipboardSync") }
+    func updateVimClipboardSync(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "vimClipboardSync")
+        syncVimClipboard()
+    }
+    private func syncVimClipboard() {
+        web.evaluateJavaScript("window.setVimClipboardSync?.(\(vimClipboardSync() ? "true" : "false"))", completionHandler: nil)
+    }
     private var windowPinMode: WindowPinMode { WindowPinMode.current() }
     func codeIndentation() -> String {
         let value = UserDefaults.standard.string(forKey: "codeIndentation") ?? "spaces2"
@@ -558,6 +567,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                 setVimEnabled: { [weak self] value in self?.updateVimEnabled(value) },
                 getVimDoubleEscape: { [weak self] in self?.vimDoubleEscape() ?? true },
                 setVimDoubleEscape: { [weak self] value in self?.updateVimDoubleEscape(value) },
+                getVimClipboardSync: { [weak self] in self?.vimClipboardSync() ?? false },
+                setVimClipboardSync: { [weak self] value in self?.updateVimClipboardSync(value) },
                 getIndentation: { [weak self] in self?.codeIndentation() ?? "spaces2" },
                 setIndentation: { [weak self] value in self?.updateCodeIndentation(value) },
                 getCodeLineNumbers: { [weak self] in self?.codeLineNumbers() ?? CodeLineNumberPreferences() },
@@ -775,6 +786,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         syncCodeLineNumbers()
         syncVimEnabled()
         syncVimDoubleEscape()
+        syncVimClipboard()
         web.evaluateJavaScript("window.setWindowPinMode?.('\(windowPinMode.rawValue)')", completionHandler: nil)
         if let history = javaScriptJSON(UserDefaults.standard.stringArray(forKey: "commandPaletteHistory") ?? []) {
             web.evaluateJavaScript("window.setCommandHistory?.(\(history))", completionHandler: nil)
@@ -1040,6 +1052,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         updateInputSource()
     }
     func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+        if prompt == "inkflit-vim-clipboard-read" || prompt == "inkflit-vim-clipboard-write" {
+            guard webView === web, frame.isMainFrame, frame.request.url?.standardizedFileURL == notePageURL.standardizedFileURL else {
+                completionHandler(nil); return
+            }
+            #if INKFLIT_NATIVE_TEST
+            let pasteboard = testVimPasteboard ?? .general
+            #else
+            let pasteboard = NSPasteboard.general
+            #endif
+            if prompt == "inkflit-vim-clipboard-read" {
+                completionHandler(VimClipboard.read(from: pasteboard))
+            } else if let defaultText, VimClipboard.write(defaultText, to: pasteboard) {
+                completionHandler("")
+            } else {
+                completionHandler(nil)
+            }
+            return
+        }
         if prompt == "inkflit-input-mode", let mode = defaultText { setEditorMode(mode); completionHandler(""); return }
         if prompt == "inkflit-completion-input", let state = defaultText, state == "open" || state == "closed" {
             completionNeedsASCII = state == "open" && window.isKeyWindow

@@ -631,6 +631,7 @@ ans / 2 =
   </ul>
   <p>This is Vim emulation in the editor, not Neovim, so a vimrc is not loaded.</p>
   <p>Turn it off in <b>Settings → Edit → Vim Mode</b> or from the command palette. Then you type directly. <kbd>Esc</kbd> hides an unpinned window, and <kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd> undo and redo.</p>
+  <p>Enable <b>Sync Vim clipboard with macOS</b> in Settings → Edit to copy <kbd>yy</kbd> and <kbd>dd</kbd> to the system clipboard. <kbd>p</kbd> and <kbd>P</kbd> then put the latest clipboard text, including text copied in another app. The setting is off by default. Use <kbd>"+yy</kbd>, <kbd>"+dd</kbd> or <kbd>"+p</kbd> to use the system clipboard for a single operation.</p>
 </section>
 
 <section id="settings">
@@ -642,7 +643,7 @@ ans / 2 =
     <tbody>
       <tr><td>General</td><td>Launch at login, language, the global shortcut</td></tr>
       <tr><td>Appearance</td><td>Appearance mode, accent color, editor font and size, background texture, texture strength, window size reset, window opacity, background blur, code colors. Hold <kbd>⌥</kbd> while dragging a slider to move in 5% steps.</td></tr>
-      <tr><td>Edit</td><td>Vim mode, Double Esc to hide, code indentation, code line numbers, relative line numbers</td></tr>
+      <tr><td>Edit</td><td>Vim mode, Double Esc to hide, Sync Vim clipboard with macOS, code indentation, code line numbers, relative line numbers</td></tr>
       <tr><td>Snippets</td><td>Custom snippets and <a href="#writing">snippet availability</a></td></tr>
       <tr><td>Data</td><td>Notes folder, automatic backups, previous versions, Trash, index recovery</td></tr>
       <tr><td>About</td><td>Installed version, Restore Guide Notes, and Open help</td></tr>
@@ -1236,6 +1237,7 @@ ans / 2 =
   </ul>
   <p>这是编辑器里的 Vim 模拟，不是 Neovim，不会读取 vimrc。</p>
   <p>在“设置 → 编辑 → Vim 模式”或命令面板里可以关闭。关闭后直接输入。图钉关闭时，<kbd>Esc</kbd> 收起窗口。<kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd> 撤销和重做。</p>
+  <p>在「设置 → 编辑」打开 <b>Vim 剪贴板与系统同步</b> 后，<kbd>yy</kbd> 和 <kbd>dd</kbd> 会写入系统剪贴板，<kbd>p</kbd> 和 <kbd>P</kbd> 会粘贴最新的文本，包括在其他应用中复制的内容。此设置默认关闭。用 <kbd>"+yy</kbd>、<kbd>"+dd</kbd> 或 <kbd>"+p</kbd> 可单次访问系统剪贴板。</p>
 </section>
 
 <section id="settings">
@@ -1247,7 +1249,7 @@ ans / 2 =
     <tbody>
       <tr><td>通用</td><td>开机启动、语言、全局快捷键</td></tr>
       <tr><td>外观</td><td>显示模式、界面主色、编辑器字体和字号、背景材质、纹理强度、恢复窗口大小、窗口不透明度、背景模糊、代码配色。拖动滑块时按住 <kbd>⌥</kbd>，每次调整 5%。</td></tr>
-      <tr><td>编辑</td><td>Vim 模式、连按两次 Esc 收起窗口、代码缩进、显示代码行号、相对行号</td></tr>
+      <tr><td>编辑</td><td>Vim 模式、连按两次 Esc 收起窗口、Vim 剪贴板与系统同步、代码缩进、显示代码行号、相对行号</td></tr>
       <tr><td>片段</td><td>自定义片段和<a href="#writing">片段开关</a></td></tr>
       <tr><td>数据</td><td>笔记保存位置、自动备份、历史版本、回收站、索引恢复</td></tr>
       <tr><td>关于</td><td>当前版本、重新生成引导笔记、打开使用帮助</td></tr>
@@ -1841,6 +1843,7 @@ ans / 2 =
   </ul>
   <p>這是編輯器裡的 Vim 模擬，不是 Neovim，不會讀取 vimrc。</p>
   <p>在「設定 → 編輯 → Vim 模式」或命令面板裡可以關閉。關閉後直接輸入。圖釘關閉時，<kbd>Esc</kbd> 收起視窗。<kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd> 復原和重做。</p>
+  <p>在「設定 → 編輯」開啟 <b>Vim 剪貼簿與系統同步</b> 後，<kbd>yy</kbd> 和 <kbd>dd</kbd> 會寫入系統剪貼簿，<kbd>p</kbd> 和 <kbd>P</kbd> 會貼上最新文字，包括從其他應用程式複製的內容。此設定預設關閉。用 <kbd>"+yy</kbd>、<kbd>"+dd</kbd> 或 <kbd>"+p</kbd> 可單次使用系統剪貼簿。</p>
 </section>
 
 <section id="settings">
@@ -1852,7 +1855,7 @@ ans / 2 =
     <tbody>
       <tr><td>一般</td><td>登入時啟動、語言、全域快捷鍵</td></tr>
       <tr><td>外觀</td><td>顯示模式、介面主色、編輯器字型與大小、背景材質、紋理強度、重設視窗大小、視窗不透明度、背景模糊、程式碼配色。拖曳滑桿時按住 <kbd>⌥</kbd>，每次調整 5%。</td></tr>
-      <tr><td>編輯</td><td>Vim 模式、連按兩次 Esc 收起視窗、程式碼縮排、顯示程式碼行號、相對行號</td></tr>
+      <tr><td>編輯</td><td>Vim 模式、連按兩次 Esc 收起視窗、Vim 剪貼簿與系統同步、程式碼縮排、顯示程式碼行號、相對行號</td></tr>
       <tr><td>片段</td><td>自訂片段和<a href="#writing">片段開關</a></td></tr>
       <tr><td>資料</td><td>筆記儲存位置、自動備份、歷史版本、回收站、索引還原</td></tr>
       <tr><td>關於</td><td>目前版本、重新產生引導筆記、開啟使用說明</td></tr>
@@ -2446,6 +2449,7 @@ ans / 2 =
   </ul>
   <p>これはエディタ内の Vim エミュレーションで、Neovim ではありません。vimrc は読み込まれません。</p>
   <p>「設定 → 編集 → Vim モード」またはコマンドパレットでオフにできます。オフにすると直接入力できます。固定していないウインドウは <kbd>Esc</kbd> で隠せます。<kbd>⌘Z</kbd> / <kbd>⌘⇧Z</kbd> で取り消しとやり直しができます。</p>
+  <p>「設定 → 編集」の <b>Vim と macOS のクリップボードを同期</b> をオンにすると、<kbd>yy</kbd> と <kbd>dd</kbd> がシステムのクリップボードに書き込み、<kbd>p</kbd> と <kbd>P</kbd> でほかのアプリからコピーした最新のテキストも貼り付けられます。初期設定はオフです。<kbd>"+yy</kbd>、<kbd>"+dd</kbd>、<kbd>"+p</kbd> でシステムのクリップボードを一回だけ利用できます。</p>
 </section>
 
 <section id="settings">
@@ -2457,7 +2461,7 @@ ans / 2 =
     <tbody>
       <tr><td>一般</td><td>ログイン時に起動、言語、グローバルショートカット</td></tr>
       <tr><td>外観</td><td>表示モード、アクセントカラー、エディタのフォントとサイズ、背景の質感、質感の強さ、ウインドウサイズのリセット、不透明度、背景のぼかし、コードの配色。<kbd>⌥</kbd> を押しながらスライダーを動かすと 5% 単位で調整できます。</td></tr>
-      <tr><td>編集</td><td>Vim モード、Esc を 2 回押してウインドウを隠す設定、コードのインデント、コードの行番号を表示、相対行番号</td></tr>
+      <tr><td>編集</td><td>Vim モード、Esc を 2 回押してウインドウを隠す設定、Vim と macOS のクリップボードを同期、コードのインデント、コードの行番号を表示、相対行番号</td></tr>
       <tr><td>スニペット</td><td>自分のスニペットと<a href="#writing">スニペットの有効設定</a></td></tr>
       <tr><td>データ</td><td>ノートの保存場所、自動バックアップ、履歴、ゴミ箱、インデックス復旧</td></tr>
       <tr><td>情報</td><td>現在のバージョン、ガイドノートを再作成、ヘルプを開く</td></tr>
