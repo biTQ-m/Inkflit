@@ -329,15 +329,27 @@ final class ImagePreviewPanel: NSPanel {
 
         let fit = NSButton(title: L("attachment.fit"), target: self, action: #selector(fitImage))
         fit.bezelStyle = .rounded
+        fit.contentTintColor = .white
         let controls = NSStackView(views: [
             previewButton("minus", label: "attachment.zoomOut", action: #selector(zoomOut)),
             fit,
             previewButton("plus", label: "attachment.zoomIn", action: #selector(zoomIn)),
             previewButton("xmark", label: "attachment.close", action: #selector(dismiss))
         ])
-        controls.spacing = 8
+        controls.spacing = 4
+        controls.translatesAutoresizingMaskIntoConstraints = false
+        let toolbar = NSBox()
+        toolbar.boxType = .custom
+        toolbar.cornerRadius = 12
+        toolbar.borderWidth = 1
+        toolbar.borderColor = NSColor(white: 0.29, alpha: 1)
+        toolbar.fillColor = NSColor(white: 0.12, alpha: 1)
+        toolbar.contentViewMargins = .zero
+        let toolbarContent = NSView()
+        toolbar.contentView = toolbarContent
+        toolbarContent.addSubview(controls)
         let container = NSView(frame: NSRect(origin: .zero, size: screen.frame.size))
-        for view in [backdrop, canvas, controls] {
+        for view in [backdrop, canvas, toolbar] {
             view.translatesAutoresizingMaskIntoConstraints = false
             container.addSubview(view)
         }
@@ -350,19 +362,27 @@ final class ImagePreviewPanel: NSPanel {
             backdrop.bottomAnchor.constraint(equalTo: container.bottomAnchor),
             canvas.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: visible.minX - screen.frame.minX + 24),
             canvas.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: visible.maxX - screen.frame.maxX - 24),
-            canvas.topAnchor.constraint(equalTo: controls.bottomAnchor, constant: 12),
+            canvas.topAnchor.constraint(equalTo: toolbar.bottomAnchor, constant: 12),
             canvas.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: screen.frame.minY - visible.minY - 24),
-            controls.topAnchor.constraint(equalTo: container.topAnchor, constant: screen.frame.maxY - visible.maxY + 12),
-            controls.trailingAnchor.constraint(equalTo: canvas.trailingAnchor)
+            toolbar.topAnchor.constraint(equalTo: container.topAnchor, constant: screen.frame.maxY - visible.maxY + 12),
+            toolbar.trailingAnchor.constraint(equalTo: canvas.trailingAnchor),
+            controls.leadingAnchor.constraint(equalTo: toolbarContent.leadingAnchor, constant: 6),
+            controls.trailingAnchor.constraint(equalTo: toolbarContent.trailingAnchor, constant: -6),
+            controls.topAnchor.constraint(equalTo: toolbarContent.topAnchor, constant: 4),
+            controls.bottomAnchor.constraint(equalTo: toolbarContent.bottomAnchor, constant: -4)
         ])
         container.layoutSubtreeIfNeeded()
     }
 
     private func previewButton(_ symbol: String, label: String, action: Selector) -> NSButton {
         let title = L(label)
-        let button = NSButton(image: NSImage(systemSymbolName: symbol, accessibilityDescription: title)!, target: self, action: action)
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)?
+            .withSymbolConfiguration(.init(pointSize: 13, weight: .semibold))
+        let button = NSButton(image: image ?? NSImage(), target: self, action: action)
         button.bezelStyle = .rounded
+        button.contentTintColor = .white
         button.toolTip = title
+        button.widthAnchor.constraint(greaterThanOrEqualToConstant: 32).isActive = true
         return button
     }
 

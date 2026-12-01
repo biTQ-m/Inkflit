@@ -822,9 +822,21 @@ enum NativeAttachmentTest {
             return backdrop.blendingMode == .behindWindow && backdrop.alphaValue < 1
         } == true, "preview has a translucent backdrop")
         guard let screen = preview.screen ?? NSScreen.main else { throw Failure.check("preview screen unavailable") }
-        let image = NSImage(size: NSSize(width: 960, height: 1440))
+        let image = NSImage(size: NSSize(width: 960, height: 1440), flipped: false) { rect in
+            NSColor.white.setFill()
+            rect.fill()
+            return true
+        }
         let tall = ImagePreviewPanel(image: image, name: "Portrait fixture", screen: screen)
         let canvas = tall.canvas, fitted = canvas.imageRect
+        guard let toolbar = tall.contentView?.subviews.compactMap({ $0 as? NSBox }).first,
+              let controls = toolbar.contentView?.subviews.first as? NSStackView else {
+            throw Failure.check("preview controls need a dedicated background")
+        }
+        let buttons = controls.arrangedSubviews.compactMap { $0 as? NSButton }
+        try check(toolbar.fillColor.alphaComponent == 1 && toolbar.fillColor.whiteComponent < 0.2 &&
+                  buttons.count == 4 && buttons.allSatisfy { $0.contentTintColor == .white && !$0.frame.isEmpty },
+                  "all preview buttons are bright and visible on an opaque dark surface")
         try check(tall.contentView?.bounds.contains(canvas.frame) == true &&
                   !fitted.isEmpty && canvas.bounds.insetBy(dx: -0.5, dy: -0.5).contains(fitted) &&
                   abs(fitted.width / fitted.height - 2.0 / 3.0) < 0.001, "portrait preview's full extent fits at its original aspect ratio")
