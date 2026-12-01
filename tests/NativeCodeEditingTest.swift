@@ -671,6 +671,7 @@ final class NativeCodeEditingTest {
         (() => {
           const lines = [...document.querySelectorAll('.cm-code-numbered-line')];
           if (JSON.stringify(lines.map(line => Number(line.dataset.codeLineNumber))) !== JSON.stringify(\(expected))) return false;
+          if (lines.length && ![...document.fonts].some(face => face.family.includes('Space Mono') && face.status === 'loaded')) return false;
           return lines.every(line => {
             const number = line.dataset.codeLineNumber;
             const gutter = getComputedStyle(line, '::after');
@@ -678,6 +679,7 @@ final class NativeCodeEditingTest {
             const padding = parseFloat(getComputedStyle(line).paddingInlineStart);
             return line.classList.contains('cm-code-line')
               && gutter.content === '"' + number + '"'
+              && gutter.fontFamily.includes('Space Mono')
               && gutter.backgroundColor !== 'rgba(0, 0, 0, 0)'
               && gutter.backgroundColor !== surface.backgroundColor
               && Math.abs(parseFloat(gutter.height) - line.getBoundingClientRect().height) < 1

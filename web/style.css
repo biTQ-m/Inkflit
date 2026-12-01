@@ -141,7 +141,17 @@ header :is(.nav,.actions) button:is(:hover,[aria-pressed=true]){background:var(-
 .cm-line.cm-activeLine { --line-background:rgba(var(--ui-active-rgb,255,245,236),var(--ui-opacity,1)); }
 .editor .cm-content .cm-code-line { --line-background:var(--syntax-background); color:var(--syntax-foreground); }
 .editor .cm-content .cm-code-line.cm-activeLine { --line-background:var(--syntax-active); }
+@font-face {
+  font-family:"Space Mono";
+  src:url("fonts/SpaceMono-Regular.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  unicode-range:U+0030-0039;
+}
 .editor .cm-editor .cm-content .cm-code-numbered-line {
+  /* Space Mono's digit advance sets both the gutter and code offsets. */
+  --code-number-width:calc(var(--code-number-digits) * .6em);
   position:relative;
   padding-inline-start:calc(var(--code-number-width) + 1.5em);
 }
@@ -154,6 +164,9 @@ header :is(.nav,.actions) button:is(:hover,[aria-pressed=true]){background:var(-
   padding-inline-end:.45em;
   content:attr(data-code-line-number);
   text-align:end;
+  font-family:"Space Mono",ui-monospace,Menlo,monospace;
+  font-style:normal;
+  font-weight:400;
   font-variant-numeric:tabular-nums;
   background:color-mix(in srgb, var(--syntax-foreground) 8%, var(--syntax-background));
   color:color-mix(in srgb, var(--syntax-foreground) 65%, var(--syntax-background));

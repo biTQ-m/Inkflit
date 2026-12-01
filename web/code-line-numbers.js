@@ -35,7 +35,7 @@ function lineNumbers(view) {
       decorations.push(Decoration.line({ attributes: {
         class: 'cm-code-numbered-line',
         'data-code-line-number': String(number),
-        style: `--code-number-width:${String(scope.last - scope.start).length}ch`,
+        style: `--code-number-digits:${String(scope.last - scope.start).length}`,
       } }).range(line.from));
     }
   }
