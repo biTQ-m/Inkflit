@@ -141,6 +141,15 @@ header :is(.nav,.actions) button:is(:hover,[aria-pressed=true]){background:var(-
 .cm-line.cm-activeLine { --line-background:rgba(var(--ui-active-rgb,255,245,236),var(--ui-opacity,1)); }
 .editor .cm-content .cm-code-line { --line-background:var(--syntax-background); color:var(--syntax-foreground); }
 .editor .cm-content .cm-code-line.cm-activeLine { --line-background:var(--syntax-active); }
+.editor .cm-content .cm-line.cm-code-line {
+  border-start-start-radius:var(--code-block-top-radius,0);
+  border-start-end-radius:var(--code-block-top-radius,0);
+  border-end-start-radius:var(--code-block-bottom-radius,0);
+  border-end-end-radius:var(--code-block-bottom-radius,0);
+}
+/* CodeMirror's gaps represent lines outside the viewport, not block edges. */
+.editor .cm-content .cm-line.cm-code-line:not(:is(.cm-code-line,.cm-gap) + .cm-code-line) { --code-block-top-radius:6px; }
+.editor .cm-content .cm-line.cm-code-line:not(:has(+ :is(.cm-code-line,.cm-gap))) { --code-block-bottom-radius:6px; }
 @font-face {
   font-family:"Space Mono";
   src:url("fonts/SpaceMono-Regular.woff2") format("woff2");
@@ -162,6 +171,8 @@ header :is(.nav,.actions) button:is(:hover,[aria-pressed=true]){background:var(-
   box-sizing:border-box;
   width:calc(var(--code-number-width) + .85em);
   padding-inline-end:.45em;
+  border-start-start-radius:var(--code-block-top-radius,0);
+  border-end-start-radius:var(--code-block-bottom-radius,0);
   content:attr(data-code-line-number);
   text-align:end;
   font-family:"Space Mono",ui-monospace,Menlo,monospace;
