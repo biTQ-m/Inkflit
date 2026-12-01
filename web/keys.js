@@ -130,18 +130,22 @@ function onKeyDown(event) {
   const escape = event.key === 'Escape' && plain(event) && !event.shiftKey;
   if (!escape || event.isComposing || event.keyCode === 229) clearEscapeHint();
   if (!app.state || event.isComposing || event.keyCode === 229) return;
-  if (palettesKey(event) || completionKey(event)) { clearEscapeHint(); return; }
+  if (palettesKey(event)) { clearEscapeHint(); return; }
+  if (languageMenuOpen()) {
+    if (handleLanguageMenuKey(event)) { clearEscapeHint(); consume(event); }
+    return;
+  }
+  if (completionKey(event)) { clearEscapeHint(); return; }
   if (snippetFieldKey(event)) return;
-  const editor = app.editor, focused = !!editor?.hasFocus, menusClosed = () => !languageMenuOpen() && !blockMenuOpen();
+  const editor = app.editor, focused = !!editor?.hasFocus;
 
   if (runShortcut(event, 'early')) { consume(event); return; }
   app.keyStartDoc = editor?.state.doc;
   if (runShortcut(event, 'before-menu')) { consume(event); return; }
-  if (languageMenuOpen() && handleLanguageMenuKey(event)) { clearEscapeHint(); consume(event); return; }
   if (blockMenuOpen() && handleBlockMenuKey(event)) { clearEscapeHint(); consume(event); return; }
   if (runShortcut(event, 'after-menu')) { consume(event); return; }
-  if (menusClosed() && focused && event.key === 'Tab' && plain(event) && tabKey(event)) return;
-  if (menusClosed() && focused && plain(event) && isEditing()) {
+  if (!blockMenuOpen() && focused && event.key === 'Tab' && plain(event) && tabKey(event)) return;
+  if (!blockMenuOpen() && focused && plain(event) && isEditing()) {
     const key = event.key === 'Tab' && event.shiftKey ? 'Shift-Tab' : event.key;
     const planned = planCodeEdit(editor.state, key, { indentation: app.codeIndentation });
     if (planned) { consume(event); editor.dispatch(planned); return; }

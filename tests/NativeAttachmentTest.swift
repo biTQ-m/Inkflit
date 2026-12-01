@@ -341,7 +341,66 @@ enum NativeAttachmentTest {
         try await testHideAfterSaveFailure(app, root: root)
         try await testAttachmentRecovery(app, root: root, attachment: attachment, otherFile: ordinary)
         try await testFileIcons(app)
+        try await testCodeLanguagePicker(app)
         try await testVersionBrowser(app, root: root)
+    }
+
+    private static func testCodeLanguagePicker(_ app: AppDelegate) async throws {
+        _ = try await app.web.callAsyncJavaScript(#"""
+            const body = ['# Topic', '', '2. item', '   - child', '',
+              '**bold** and _italic_ and `code` and [link](https://example.test)', '', '~~removed~~'];
+            const content = [':::inkflit code', ...body, ':::end'].join('\n');
+            await window.inkflitNotesOperation({ action: 'replace', id: 'picker', content });
+            window.inkflitSelectNote('picker', true);
+            const view = document.querySelector('.cm-content').cmTile.root.view;
+            const assert = (ok, message) => { if (!ok) throw Error(message); };
+            const menu = document.querySelector('#language-menu');
+            const input = menu.querySelector('input');
+            const open = () => document.querySelector('.block-language').click();
+            const options = () => [...menu.querySelectorAll('[role="option"]')];
+            const key = (key, modifiers = {}) => document.activeElement.dispatchEvent(
+              new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...modifiers }));
+            const enterQuery = text => {
+              input.select();
+              assert(document.execCommand('insertText', false, text), 'the focused search field accepts typing');
+            };
+            const token = selector => document.querySelector('.cm-code-line .cm-markdown-code-token' + selector);
+
+            assert(!token(''), 'plain code has no Markdown tokens');
+            open();
+            assert(!menu.hidden && document.activeElement === input, 'opening the picker focuses search');
+            enterQuery('not-a-language');
+            assert(!options().length && menu.querySelector('[role="status"]').textContent, 'no matches has visible feedback');
+            key('Enter');
+            assert(!menu.hidden && view.state.doc.toString() === content, 'Enter with no matches leaves the note alone');
+            key('Escape');
+            assert(menu.hidden && view.hasFocus, 'Escape restores editor focus');
+
+            view.dispatch({ selection: { anchor: view.state.doc.line(2).from } });
+            key('l', { metaKey: true });
+            assert(!menu.hidden && document.activeElement === input, 'the keyboard shortcut also focuses search');
+            key('ArrowDown');
+            assert(options()[1].getAttribute('aria-selected') === 'true', 'arrow keys move the selection');
+            enterQuery('MD');
+            assert(options().length === 1 && options()[0].textContent === 'Markdown', 'search matches the md alias case-insensitively');
+            key('Enter');
+            assert(menu.hidden && view.hasFocus, 'Enter applies the language and restores focus');
+            assert(view.state.doc.toString() === content.replace(':::inkflit code', ':::inkflit code markdown'), 'only the language marker changes');
+
+            for (const marker of ['2.', '-']) {
+              const item = [...document.querySelectorAll('.cm-markdown-code-token.tok-meta')].find(el => el.textContent === marker);
+              assert(item && getComputedStyle(item).color !== getComputedStyle(item.closest('.cm-code-line')).color,
+                'Markdown list marker has a distinct color: ' + marker);
+            }
+            assert(Number(getComputedStyle(token('.tok-heading')).fontWeight) >= 600, 'headings are bold');
+            assert(Number(getComputedStyle(token('.tok-strong')).fontWeight) >= 600, 'strong emphasis is bold');
+            assert(getComputedStyle(token('.tok-emphasis')).fontStyle === 'italic', 'emphasis is italic');
+            const code = token('.tok-monospace');
+            assert(getComputedStyle(code).color !== getComputedStyle(code.closest('.cm-code-line')).color, 'inline code has a distinct color');
+            assert(getComputedStyle(token('.tok-url')).textDecorationLine.includes('underline'), 'links show an underlined URL');
+            assert(getComputedStyle(token('.tok-strikethrough')).textDecorationLine.includes('line-through'), 'GFM strikethrough is visible');
+            return true;
+            """#, contentWorld: .page)
     }
 
     private static func testFileIcons(_ app: AppDelegate) async throws {

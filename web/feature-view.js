@@ -2,9 +2,10 @@ import { t, lang } from './i18n.js';
 import { Decoration, ViewPlugin, WidgetType } from '@codemirror/view';
 import { analyzeScopes, scopeAt, scopesOf, mathHighlights, nestedLines, headerRanges, calculationModes } from './features.js';
 import { codeLanguage } from './code-languages.js';
-import { highlightTree, classHighlighter } from '@lezer/highlight';
+import { highlightTree, classHighlighter, tagHighlighter, tags } from '@lezer/highlight';
+import { markdownLanguage } from '@codemirror/lang-markdown';
 import { openBlockMenu } from './block-menu.js';
-import { openLanguageMenu } from './language-menu.js';
+import { languageLabel, openLanguageMenu } from './language-menu.js';
 import { currentRates, currencyCodes, refreshRates } from './rates.js';
 import { isChecklistItem, taskMarker, TaskCheckbox } from './tasks.js';
 export { setRateListener } from './rates.js';
@@ -24,8 +25,7 @@ class BlockHeader extends WidgetType {
     button.addEventListener('mousedown',e=>e.preventDefault());button.addEventListener('click',e=>{e.preventDefault();openBlockMenu({from:view.state.doc.line(this.scope.start).from,scope:this.scope});});wrap.append(button);
     if(this.scope.mode==='code') {
       const language=document.createElement('button');language.type='button';language.className='block-language';language.tabIndex=-1;
-      const names={'':'editor.plainText',javascript:'JavaScript',typescript:'TypeScript',python:'Python',swift:'Swift',json:'JSON',html:'HTML',css:'CSS',sql:'SQL',shell:'Shell',markdown:'Markdown'};
-      language.textContent=t(names[this.scope.language||''] || this.scope.language);language.setAttribute('aria-label',t('editor.codeLanguage'));language.setAttribute('aria-haspopup','listbox');language.setAttribute('aria-expanded','false');language.setAttribute('aria-controls','language-menu');language.title=t('editor.chooseCodeLanguage');
+      language.textContent=languageLabel(this.scope.language);language.setAttribute('aria-label',t('editor.codeLanguage'));language.setAttribute('aria-haspopup','listbox');language.setAttribute('aria-expanded','false');language.setAttribute('aria-controls','language-results');language.title=t('editor.chooseCodeLanguage');
       language.addEventListener('mousedown',event=>event.preventDefault());language.addEventListener('click',event=>{event.preventDefault();openLanguageMenu(view,this.scope,language);});wrap.append(language);
     }
     return wrap;
@@ -47,16 +47,31 @@ const mathTokenClasses = {
   punctuation: 'tok-punctuation',
   comment: 'tok-comment',
 };
+const markdownDescription = codeLanguage('markdown');
+const markdownHighlighters = [classHighlighter, tagHighlighter([
+  {tag: tags.monospace, class: 'tok-monospace'},
+  {tag: tags.strikethrough, class: 'tok-strikethrough'},
+  {tag: tags.contentSeparator, class: 'tok-meta'}
+])];
 function decorateCode(view,scope,decorations) {
   if(!scope.language || scope.start>=view.state.doc.lines)return;
   const description=codeLanguage(scope.language); if(!description)return;
-  if(!description.support) {
+  const markdown = description === markdownDescription;
+  if(!markdown && !description.support) {
     if(!pendingLanguages.has(description)) {pendingLanguages.add(description);description.load().then(()=>view.dispatch({effects:rateEffect.of(null)})).catch(()=>{}).finally(()=>pendingLanguages.delete(description));}
     return;
   }
   const doc=view.state.doc, from=doc.line(scope.start+1).from, to=doc.line(Math.min(doc.lines,scope.last)).to;
   if(to<=from)return;
-  try { highlightTree(description.support.language.parser.parse(doc.sliceString(from,to)),classHighlighter,(a,b,classes)=>{if(classes && b>a) decorations.push(Decoration.mark({class:classes}).range(from+a,from+b));}); } catch (_) {}
+  const parser = markdown ? markdownLanguage.parser : description.support.language.parser;
+  try {
+    highlightTree(parser.parse(doc.sliceString(from,to)), markdown ? markdownHighlighters : classHighlighter, (a,b,classes) => {
+      if(classes && b>a) {
+        const className = markdown ? 'cm-markdown-code-token ' + classes : classes;
+        decorations.push(Decoration.mark({class:className}).range(from+a,from+b));
+      }
+    });
+  } catch (_) {}
 }
 // One analysis per document, rates and language (summaries are translated),
 // shared by the decorations and the footer summary.

@@ -5,7 +5,7 @@ import { languages } from '@codemirror/language-data';
 export function codeLanguage(info) {
   const name=info.replace(/^code:/i, '');
   if (!name || name.toLowerCase() === 'code') return null;
-  return LanguageDescription.matchLanguageName(languages, name, true);
+  return LanguageDescription.matchLanguageName(languages, /^(?:md|mkd)$/i.test(name) ? 'markdown' : name, true);
 }
 
 // The line comment marker of a language, shared by ⌘/ (comments.js) and

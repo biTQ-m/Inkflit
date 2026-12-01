@@ -71,6 +71,7 @@ export function prepareToHide() {
   const editor = app.editor;
   if (!editor) return;
   closeBlockMenu();
+  closeLanguageMenu();
   attachmentPalette.close();
   closeCompletion(editor);
   if (!app.vimEnabled) return;
