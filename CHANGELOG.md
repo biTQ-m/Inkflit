@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-01
+
+### Added
+
+- Sync Vim with the macOS clipboard from Settings → Edit. With sync enabled, `yy` and `dd` write to the system clipboard, and `p` and `P` paste the latest text, including text copied in another app. Sync is off by default. Use `"+` for one-time access.
+
+### Changed
+
+- Give the image preview controls an opaque dark background and clearer icons so they stay readable over light backgrounds.
+- Allow more time for the second `Esc` press when hiding an unpinned note in Vim Normal mode.
+
 ## [0.6.2] - 2026-12-01
 
 ### Added
@@ -193,7 +204,8 @@ The DMG requires Apple Silicon and macOS 13 or later. It is ad hoc signed and wa
 
 - Historical build with the previous bundle ID. Its installer was retired in favor of [0.1.3], which includes settings migration.
 
-[Unreleased]: https://github.com/dofy/Inkflit/compare/v0.2.2...main
+[Unreleased]: https://github.com/dofy/Inkflit/compare/v0.6.3...main
+[0.6.3]: https://github.com/dofy/Inkflit/releases/tag/v0.6.3
 [0.2.2]: https://github.com/dofy/Inkflit/releases/tag/v0.2.2
 [0.2.1]: https://github.com/dofy/Inkflit/releases/tag/v0.2.1
 [0.2.0]: https://github.com/dofy/Inkflit/releases/tag/v0.2.0
