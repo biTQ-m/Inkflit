@@ -341,8 +341,55 @@ enum NativeAttachmentTest {
         try await testHideAfterSaveFailure(app, root: root)
         try await testAttachmentRecovery(app, root: root, attachment: attachment, otherFile: ordinary)
         try await testFileIcons(app)
+        try await testMarkdownFormatting(app)
         try await testCodeLanguagePicker(app)
         try await testVersionBrowser(app, root: root)
+    }
+
+    private static func testMarkdownFormatting(_ app: AppDelegate) async throws {
+        _ = try await app.web.callAsyncJavaScript(#"""
+            const code = ':::inkflit code js\nconst value = "~~literal~~";\n:::end';
+            const content = 'sentence\n\nfirst\nsecond\n\n' + code;
+            await window.inkflitNotesOperation({ action: 'replace', id: 'picker', content });
+            window.inkflitSelectNote('picker', true);
+            const view = document.querySelector('.cm-content').cmTile.root.view;
+            const assert = (ok, message) => { if (!ok) throw Error(message); };
+            const select = (anchor, head = anchor) => view.dispatch({ selection: { anchor, head } });
+            const key = (key, modifiers = {}) => document.activeElement.dispatchEvent(
+              new KeyboardEvent('keydown', { key, metaKey: true, bubbles: true, cancelable: true, ...modifiers }));
+            select(0, 8);
+            key('b');
+            key('i');
+            assert(view.state.doc.line(1).text === '***sentence***', 'bold and italic compose');
+            key('i'); key('b');
+            assert(view.state.doc.line(1).text === 'sentence', 'bold and italic toggle off independently');
+            key('X', { shiftKey: true });
+            assert(view.state.doc.line(1).text === '~~sentence~~', 'strikethrough shortcut updates the source');
+            const struck = [...document.querySelector('.cm-line').querySelectorAll('span')].find(el => el.textContent === 'sentence');
+            assert(struck && getComputedStyle(struck).textDecorationLine.includes('line-through'), 'strikethrough displays in note text');
+            select(4);
+            key('ˆ', { altKey: true, code: 'KeyI' });
+            assert(!view.state.selection.main.empty && view.state.doc.line(1).text === '~~sentence~~', 'syntax selection uses its own shortcut');
+
+            select(view.state.doc.line(3).from, view.state.doc.line(4).to);
+            key('&', { shiftKey: true, code: 'Digit7' });
+            assert(view.state.doc.line(3).text === '1. first' && view.state.doc.line(4).text === '2. second', 'numbered list shortcut updates selected lines');
+            key('*', { shiftKey: true, code: 'Digit8' });
+            assert(view.state.doc.line(3).text === '- first' && view.state.doc.line(4).text === '- second', 'bulleted list shortcut changes list type');
+            key('P', { shiftKey: true });
+            const panel = document.querySelector('#command-panel'), input = document.querySelector('#command-input');
+            assert(!panel.hidden, 'the command palette opens over the selection');
+            input.value = 'h2'; input.dispatchEvent(new Event('input'));
+            assert(panel.querySelectorAll('.command-row').length === 1, 'heading level is searchable');
+            key('Enter', { metaKey: false });
+            assert(view.state.doc.line(3).text === '## first' && view.state.doc.line(4).text === '## second', 'heading command updates selected lines');
+
+            const codeLine = view.state.doc.line(7);
+            select(codeLine.from, codeLine.to);
+            key('b'); key('i'); key('X', { shiftKey: true });
+            assert(view.state.doc.toString().endsWith(code), 'formatting shortcuts leave JavaScript unchanged');
+            return true;
+            """#, contentWorld: .page)
     }
 
     private static func testCodeLanguagePicker(_ app: AppDelegate) async throws {
@@ -378,6 +425,8 @@ enum NativeAttachmentTest {
 
             view.dispatch({ selection: { anchor: view.state.doc.line(2).from } });
             key('l', { metaKey: true });
+            assert(menu.hidden, 'the old shortcut no longer opens the picker');
+            key('¬', { metaKey: true, altKey: true, code: 'KeyL' });
             assert(!menu.hidden && document.activeElement === input, 'the keyboard shortcut also focuses search');
             key('ArrowDown');
             assert(options()[1].getAttribute('aria-selected') === 'true', 'arrow keys move the selection');

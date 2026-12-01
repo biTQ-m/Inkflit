@@ -1,9 +1,10 @@
 import { EditorSelection, EditorState, Text, Transaction, Compartment, Prec } from '@codemirror/state';
 import { EditorView, keymap, drawSelection, highlightActiveLine } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, selectParentSyntax } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { HighlightStyle, syntaxHighlighting, defaultHighlightStyle, syntaxTree } from '@codemirror/language';
 import { classHighlighter, tags } from '@lezer/highlight';
+import { Strikethrough } from '@lezer/markdown';
 import { vim, Vim, getCM, CodeMirror } from '@replit/codemirror-vim';
 import { app, $, current, nativeHandler } from './app.js';
 import { deferAutoSave, persist } from './persistence.js';
@@ -34,8 +35,10 @@ const markdownColors = HighlightStyle.define([
   { tag: tags.meta, class: 'inkflit-md-meta' },
   { tag: tags.url, class: 'inkflit-md-url' },
   { tag: tags.labelName, class: 'inkflit-md-label' },          // ```ts info string, [link][label]
-  { tag: tags.contentSeparator, class: 'inkflit-md-meta' }    // --- horizontal rule
+  { tag: tags.contentSeparator, class: 'inkflit-md-meta' },   // --- horizontal rule
+  { tag: tags.strikethrough, class: 'inkflit-md-strike' }
 ], { scope: markdownLanguage });
+const editorKeymap = defaultKeymap.filter(binding => binding.run !== selectParentSyntax);
 const vimCompartment = new Compartment();
 // Like Vim's scrolloff=3: keep three lines visible beyond the cursor while
 // there is content past the viewport; at the ends CodeMirror clamps naturally.
@@ -103,9 +106,9 @@ const saveOnChange = EditorView.updateListener.of(update => {
 function makeState(content) {
   const initial = EditorState.create({ doc: content, selection: { anchor: nearestEditablePosition(Text.of(content.split('\n')), 0, 0, true) }, extensions: [
     vimCompartment.of(app.vimEnabled ? vim() : []), history(), blockProtection, checklistPrefixProtection, listPasteRules, EditorView.clipboardOutputFilter.of(visibleCopiedText), mergeFirstInsert,
-    drawSelection(), highlightActiveLine(), markdown({ codeLanguages: codeLanguage, extensions: markdownBlockMarkers }), tasks, features, codeLineNumbers, noteComments, noteHeadings, noteInlineCode, noteListIndent,
+    drawSelection(), highlightActiveLine(), markdown({ codeLanguages: codeLanguage, extensions: [markdownBlockMarkers, Strikethrough] }), tasks, features, codeLineNumbers, noteComments, noteHeadings, noteInlineCode, noteListIndent,
     syntaxHighlighting(defaultHighlightStyle), syntaxHighlighting(markdownColors), syntaxHighlighting(classHighlighter), EditorView.lineWrapping, scrollOff, noteScrollCues, snippets, attachments,
-    plainEnter, keymap.of([...defaultKeymap, ...historyKeymap]),
+    plainEnter, keymap.of([...editorKeymap, ...historyKeymap]),
     saveOnChange
   ] });
   const position = taskContentPosition(initial, initial.selection.main.head);

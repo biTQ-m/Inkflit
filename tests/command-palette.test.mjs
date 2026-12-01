@@ -51,6 +51,26 @@ test('editor font shortcuts accept plus, equals, and minus', () => {
   }
 });
 
+test('Markdown and code-language shortcuts each have one binding across command phases', () => {
+  const phases = ['early', 'palette', 'before-menu', 'after-menu', 'main'];
+  for (const [key, code, shiftKey, altKey, id, label] of [
+    ['b', 'KeyB', false, false, 'markdown-bold', '⌘B'],
+    ['i', 'KeyI', false, false, 'markdown-italic', '⌘I'],
+    ['X', 'KeyX', true, false, 'markdown-strike', '⌘⇧X'],
+    ['&', 'Digit7', true, false, 'markdown-ordered', '⌘⇧7'],
+    ['*', 'Digit8', true, false, 'markdown-bullet', '⌘⇧8'],
+    ['ˆ', 'KeyI', false, true, 'expand-syntax-selection', '⌘⌥I'],
+    ['¬', 'KeyL', false, true, 'code-language', '⌘⌥L'],
+    ['7', 'Digit7', false, false, 'note-position-7', '⌘7'],
+    ['8', 'Digit8', false, false, 'note-position-8', '⌘8']
+  ]) {
+    const event = { key, code, metaKey: true, shiftKey, altKey };
+    assert.deepEqual(phases.map(phase => commandShortcut(event, phase)?.id).filter(Boolean), [id]);
+    assert.equal(commandShortcutLabel(id), label);
+  }
+  assert.ok(phases.every(phase => !commandShortcut({ key: 'l', code: 'KeyL', metaKey: true }, phase)));
+});
+
 test('the interface color command can find multicolor themes by name', () => {
   const originalLanguage = lang();
   try {

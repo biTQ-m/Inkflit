@@ -1349,6 +1349,54 @@
     "zh-Hant": "刪除目前的功能區塊",
     "ja": "現在のブロックを削除"
   },
+  "palette.markdownBold": {
+    "en": "Toggle bold",
+    "zh-Hans": "切换粗体",
+    "zh-Hant": "切換粗體",
+    "ja": "太字を切り替える"
+  },
+  "palette.markdownItalic": {
+    "en": "Toggle italic",
+    "zh-Hans": "切换斜体",
+    "zh-Hant": "切換斜體",
+    "ja": "斜体を切り替える"
+  },
+  "palette.markdownStrike": {
+    "en": "Toggle strikethrough",
+    "zh-Hans": "切换删除线",
+    "zh-Hant": "切換刪除線",
+    "ja": "取り消し線を切り替える"
+  },
+  "palette.markdownHeading": {
+    "en": "Markdown heading",
+    "zh-Hans": "Markdown 标题",
+    "zh-Hant": "Markdown 標題",
+    "ja": "Markdown の見出し"
+  },
+  "palette.markdownHeadingLevel": {
+    "en": "Heading {level}",
+    "zh-Hans": "{level} 级标题",
+    "zh-Hant": "{level} 級標題",
+    "ja": "見出し {level}"
+  },
+  "palette.markdownBulletList": {
+    "en": "Toggle bulleted list",
+    "zh-Hans": "切换无序列表",
+    "zh-Hant": "切換項目符號清單",
+    "ja": "箇条書きを切り替える"
+  },
+  "palette.markdownOrderedList": {
+    "en": "Toggle numbered list",
+    "zh-Hans": "切换有序列表",
+    "zh-Hant": "切換編號清單",
+    "ja": "番号付きリストを切り替える"
+  },
+  "palette.markdownQuote": {
+    "en": "Toggle blockquote",
+    "zh-Hans": "切换引用",
+    "zh-Hant": "切換引用區塊",
+    "ja": "引用を切り替える"
+  },
   "palette.chooseCodeLanguage": {
     "en": "Choose code block language",
     "zh-Hans": "选择代码块语言",
@@ -1632,10 +1680,10 @@
     "ja": "コード言語"
   },
   "editor.chooseCodeLanguage": {
-    "en": "Choose code language ⌘L",
-    "zh-Hans": "选择代码语言 ⌘L",
-    "zh-Hant": "選擇程式語言 ⌘L",
-    "ja": "コード言語を選択 ⌘L"
+    "en": "Choose code language ⌘⌥L",
+    "zh-Hans": "选择代码语言 ⌘⌥L",
+    "zh-Hant": "選擇程式語言 ⌘⌥L",
+    "ja": "コード言語を選択 ⌘⌥L"
   },
   "editor.searchCodeLanguage": {
     "en": "Search languages",

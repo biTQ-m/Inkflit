@@ -1,5 +1,5 @@
 import { Vim, getCM } from '@replit/codemirror-vim';
-import { toggleLineComment } from '@codemirror/commands';
+import { selectParentSyntax, toggleLineComment } from '@codemirror/commands';
 import { app, nativeCommand, nativeHandler, nextWindowPinMode } from './app.js';
 import { t } from './i18n.js';
 import { selectAt, createNote, navigate, selectFirst, selectLast } from './notes.js';
@@ -13,6 +13,7 @@ import { closeLanguageMenu, languageMenuOpen, openCurrentLanguageMenu, currentLa
 import { scopeAt } from './features.js';
 import { commentChanges, blockCodeCommentChanges, isCodeAt, selectedLines } from './comments.js';
 import { planTaskToggle } from './tasks.js';
+import { canFormatMarkdown, planMarkdownInline, planMarkdownLines } from './markdown-editing.js';
 import { attachmentUnderCursor, canChooseAttachments, chooseAttachments, hasAttachments, openAttachment } from './attachments.js';
 
 let commandState = {};
@@ -24,6 +25,13 @@ const note = 'note.notes', edit = 'app.edit', setting = 'settings.title', window
 const focused = editor => editor.hasFocus;
 const editorMenusClosed = () => !blockMenuOpen() && !languageMenuOpen();
 const focusedWithoutMenus = editor => focused(editor) && editorMenusClosed();
+const markdownAvailable = editor => canFormatMarkdown(editor.state);
+const markdownAction = (plan, format) => editor => {
+  const transaction = plan(editor.state, format);
+  if (!transaction) return false;
+  editor.dispatch(transaction);
+  return true;
+};
 const editorCommands = [
   { id: 'toggle-window-pin', label: () => `windowPin.${nextWindowPinMode()}`, group: windowGroup,
     aliases: ['toggle pin window', 'stay always on top', '图钉 固定窗口 置顶', '圖釘 固定視窗 置頂', 'ウインドウを固定'],
@@ -74,8 +82,31 @@ const editorCommands = [
   } },
   { id: 'delete-block', label: 'palette.deleteBlock', group: edit, aliases: ['delete current feature block', '删除块', '刪除區塊'], key: 'd', shift: true, phase: 'before-menu', capture: true,
     when: editor => !!currentBlockScope(editor.state), run: deleteCurrentBlock },
-  { id: 'code-language', label: 'palette.chooseCodeLanguage', group: edit, aliases: ['choose code block language', '代码语言', '程式碼語言'], key: 'l', phase: 'before-menu', closePalette: true,
+  { id: 'code-language', label: 'palette.chooseCodeLanguage', group: edit, aliases: ['choose code block language', '代码语言', '程式碼語言'], key: 'l', code: 'KeyL', alt: true, phase: 'before-menu', closePalette: true,
     keyboardWhen: focused, when: editor => !!currentLanguageScope(editor.state), run: openCurrentLanguageMenu },
+  { id: 'expand-syntax-selection', key: 'i', code: 'KeyI', alt: true, phase: 'after-menu', repeat: true,
+    keyboardWhen: focusedWithoutMenus, run: selectParentSyntax },
+  ...[
+    ['bold', 'palette.markdownBold', ['toggle bold'], 'b', false],
+    ['italic', 'palette.markdownItalic', ['toggle italic'], 'i', false],
+    ['strike', 'palette.markdownStrike', ['toggle strikethrough'], 'x', true]
+  ].map(([format, label, aliases, key, shift]) => ({
+    id: `markdown-${format}`, label, aliases, group: edit, key, shift, phase: 'after-menu',
+    when: markdownAvailable, keyboardWhen: focusedWithoutMenus, run: markdownAction(planMarkdownInline, format)
+  })),
+  { id: 'markdown-heading', label: 'palette.markdownHeading', group: edit, aliases: ['markdown heading'], when: markdownAvailable,
+    children: () => Array.from({ length: 6 }, (_, index) => {
+      const level = index + 1;
+      return { label: t('palette.markdownHeadingLevel').replace('{level}', String(level)), aliases: [`h${level}`, String(level)], run: markdownAction(planMarkdownLines, '#'.repeat(level)) };
+    }) },
+  ...[
+    ['bullet', 'palette.markdownBulletList', ['bullet list', 'unordered list'], '8'],
+    ['ordered', 'palette.markdownOrderedList', ['numbered list', 'ordered list'], '7'],
+    ['quote', 'palette.markdownQuote', ['markdown blockquote']]
+  ].map(([format, label, aliases, key]) => ({
+    id: `markdown-${format}`, label, aliases, group: edit, ...(key && { key, code: `Digit${key}`, shift: true, phase: 'after-menu' }),
+    when: markdownAvailable, keyboardWhen: focusedWithoutMenus, run: markdownAction(planMarkdownLines, format)
+  })),
   { id: 'copy-code-block', label: 'palette.copyCodeBlock', group: edit, aliases: ['copy whole code block'], key: 'c', repeat: true,
     keyboardWhen: editor => editor.state.selection.main.empty, when: editor => codeScope(editor)?.mode === 'code', run: copyCodeBlock },
   { id: 'toggle-task', label: 'palette.toggleTask', group: edit, aliases: ['toggle checklist markdown task checkbox'], key: 'enter', phase: 'after-menu',
