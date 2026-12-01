@@ -445,12 +445,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     }
     @objc func showSettings() {
         makeSettingsController()
-        guard let settingsController, let settingsWindow = settingsController.window else { return }
-        prepareNoteWindow()
+        guard let settingsController else { return }
+        bringSettingsForward(settingsController)
+    }
+    private var openSettings: SettingsController? {
+        guard let settingsController, let settings = settingsController.window,
+              settings.isVisible, !settings.isMiniaturized else { return nil }
+        return settingsController
+    }
+    private func bringSettingsForward(_ settingsController: SettingsController, followPointer: Bool = false) {
+        guard let settingsWindow = settingsController.window else { return }
+        prepareNoteWindow(followPointer: followPointer)
         window.orderFrontRegardless()
-        if !settingsWindow.isVisible, let screen = window.screen {
-            let origin = WindowPlacement.settingsOrigin(settingsWindow.frame, beside: window.frame, in: screen.visibleFrame)
-            settingsWindow.setFrameOrigin(origin)
+        if let screen = window.screen {
+            let visible = screen.visibleFrame
+            if !settingsWindow.isVisible || !settingsWindow.isOnActiveSpace
+                || settingsWindow.screen?.frame != screen.frame || !visible.contains(settingsWindow.frame) {
+                settingsWindow.setFrameOrigin(WindowPlacement.settingsOrigin(settingsWindow.frame, beside: window.frame, in: visible))
+            }
         }
         if reopenLanguageSettings { settingsController.select(.general); reopenLanguageSettings = false }
         settingsController.show(previewing: window)
@@ -634,6 +646,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
     @objc func showSearch() { showWindow(); web.evaluateJavaScript("window.openNoteSearch?.()", completionHandler: nil) }
     func toggleWindow() {
         if let imagePreview { imagePreview.dismiss() }
+        else if let settings = openSettings { bringSettingsForward(settings, followPointer: true) }
         else if canHideAutomatically && !hidePending && window.isVisible && window.isKeyWindow { hideWindow(automatically: true) }
         else { showNoteWindow(followPointer: true) }
     }
@@ -735,9 +748,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         return .terminateLater
     }
     private var canHideAutomatically: Bool {
-        guard windowPinMode == .off else { return false }
-        guard let settings = settingsController?.window else { return true }
-        return !settings.isVisible || settings.isMiniaturized
+        windowPinMode == .off && openSettings == nil
     }
     func hideWindow(automatically: Bool = false) {
         guard attachmentPicker == nil else { return }
@@ -1248,7 +1259,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             let value = body["value"] as? String ?? ""
             switch action {
             case "settings": showSettings()
-            case "hide-window": hideWindow(automatically: true)
+            case "hide-window":
+                if let settings = openSettings { bringSettingsForward(settings) }
+                else { hideWindow(automatically: true) }
             case "pin-window":
                 guard let mode = WindowPinMode(rawValue: value) else { return }
                 UserDefaults.standard.set(mode.rawValue, forKey: "windowPinMode")

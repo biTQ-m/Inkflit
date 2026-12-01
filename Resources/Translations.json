@@ -647,6 +647,54 @@
     "zh-Hant": "一般",
     "ja": "一般"
   },
+  "settings.navigationBack": {
+    "en": "Go back",
+    "zh-Hans": "后退",
+    "zh-Hant": "返回",
+    "ja": "戻る"
+  },
+  "settings.navigationForward": {
+    "en": "Go forward",
+    "zh-Hans": "前进",
+    "zh-Hant": "前進",
+    "ja": "進む"
+  },
+  "settings.groupApp": {
+    "en": "Startup and updates",
+    "zh-Hans": "启动与更新",
+    "zh-Hant": "啟動與更新",
+    "ja": "起動とアップデート"
+  },
+  "settings.groupPreferences": {
+    "en": "Language and shortcuts",
+    "zh-Hans": "语言与快捷键",
+    "zh-Hant": "語言與快捷鍵",
+    "ja": "言語とショートカット"
+  },
+  "settings.groupStyle": {
+    "en": "Theme and typography",
+    "zh-Hans": "主题与字体",
+    "zh-Hant": "主題與字體",
+    "ja": "テーマとフォント"
+  },
+  "settings.groupWindow": {
+    "en": "Note window",
+    "zh-Hans": "笔记窗口",
+    "zh-Hant": "筆記視窗",
+    "ja": "ノートウインドウ"
+  },
+  "settings.groupCodeEditing": {
+    "en": "Code editing",
+    "zh-Hans": "代码编辑",
+    "zh-Hant": "程式碼編輯",
+    "ja": "コード編集"
+  },
+  "settings.groupRecovery": {
+    "en": "Backup and recovery",
+    "zh-Hans": "备份与恢复",
+    "zh-Hant": "備份與還原",
+    "ja": "バックアップと復元"
+  },
   "settings.appearance": {
     "en": "Appearance",
     "zh-Hans": "外观",

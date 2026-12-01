@@ -252,7 +252,7 @@ final class NativeCodeEditingTest {
         testSettingsPreview([.off, .keepOpen, .alwaysOnTop])
     }
     private func testSettingsPreview(_ modes: ArraySlice<WindowPinMode>) {
-        guard let mode = modes.first else { testPlacementSliders(); return }
+        guard let mode = modes.first else { testEscapeRevealsSettings(); return }
         app.settingsController?.window?.orderOut(nil)
         UserDefaults.standard.set(mode.rawValue, forKey: "windowPinMode")
         mode.apply(to: app.window)
@@ -280,6 +280,44 @@ final class NativeCodeEditingTest {
                 settings.orderOut(nil)
             }
             testSettingsPreview(modes.dropFirst())
+        }
+    }
+    private func testEscapeRevealsSettings() {
+        app.showSettings()
+        guard let settings = app.settingsController?.window, let noteScreen = app.window.screen else {
+            fail("settings or note screen unavailable")
+        }
+        if let other = NSScreen.screens.first(where: { $0.frame != noteScreen.frame
+            && $0.visibleFrame.width >= settings.frame.width && $0.visibleFrame.height >= settings.frame.height }) {
+            settings.setFrameOrigin(NSPoint(x: other.visibleFrame.midX - settings.frame.width / 2,
+                                            y: other.visibleFrame.midY - settings.frame.height / 2))
+            guard settings.screen?.frame == other.frame else { fail("could not move settings to the other display") }
+        }
+        guard settings.collectionBehavior.contains(.moveToActiveSpace) else { fail("settings cannot follow the active Space") }
+        let vimEnabled = app.vimEnabled()
+        app.updateVimEnabled(false)
+        focusNoteEditor { [self] in
+            waitForJavaScript("document.getElementById('mode').hidden") { [self] in
+                app.hideWindow(automatically: true)
+                guard app.window.isKeyWindow else { fail("passive hiding raised Settings") }
+                key(53, "\u{1b}")
+                later { [self] in
+                    guard app.window.isVisible, settings.isKeyWindow, settings.isOnActiveSpace,
+                          settings.screen?.frame == app.window.screen?.frame else {
+                        fail("Escape did not raise Settings on the note's display")
+                    }
+                    print("PASS Escape raises Settings on the note's display; passive hiding does not take focus")
+                    app.updateVimEnabled(vimEnabled)
+                    app.toggleWindow()
+                    later { [self] in
+                        guard app.window.isVisible, settings.isKeyWindow, settings.screen?.frame == app.window.screen?.frame else {
+                            fail("global shortcut did not bring the note and Settings together")
+                        }
+                        print("PASS the global shortcut brings open Settings forward with the note")
+                        testPlacementSliders()
+                    }
+                }
+            }
         }
     }
     private func testPlacementSliders() {
@@ -736,6 +774,7 @@ final class NativeCodeEditingTest {
         }
         app.showSettings()
         guard let settings=app.settingsController else { fail("settings unavailable") }
+        guard settings.testSettingsNavigation() else { fail("Settings sidebar or navigation history is out of sync") }
         guard settings.testAboutControls() else { fail("About must show the bundle version and open Help") }
         print("PASS About shows the running bundle version and opens Help")
         settings.testSelectSettingsTab(1)

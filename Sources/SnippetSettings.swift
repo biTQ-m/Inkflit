@@ -138,7 +138,7 @@ final class SnippetsEditor: NSView, NSTableViewDataSource, NSTableViewDelegate, 
         availability.target = self; availability.action = #selector(showAvailability); availability.bezelStyle = .rounded; availability.controlSize = .small
         for view in [tableScroll, buttons, availability, insertPlaceholder, contentScroll, status, empty] { view.translatesAutoresizingMaskIntoConstraints = false; addSubview(view) }
         NSLayoutConstraint.activate([
-            tableScroll.topAnchor.constraint(equalTo: topAnchor), tableScroll.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 44), tableScroll.trailingAnchor.constraint(equalTo: trailingAnchor),
+            tableScroll.topAnchor.constraint(equalTo: topAnchor), tableScroll.leadingAnchor.constraint(equalTo: leadingAnchor), tableScroll.trailingAnchor.constraint(equalTo: trailingAnchor),
             tableScroll.heightAnchor.constraint(equalToConstant: 150),
             empty.centerXAnchor.constraint(equalTo: tableScroll.centerXAnchor), empty.centerYAnchor.constraint(equalTo: tableScroll.centerYAnchor, constant: 10),
             buttons.topAnchor.constraint(equalTo: tableScroll.bottomAnchor, constant: 6), buttons.leadingAnchor.constraint(equalTo: tableScroll.leadingAnchor),

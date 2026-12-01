@@ -303,8 +303,20 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     func refreshSnippetPlaceholders() { snippetsEditor.refreshPlaceholders() }
     private let snippetsEditor = SnippetsEditor()
     private var snippetsLoaded = false
-    /// Tabs in order; the raw value is the tab index.
-    enum Tab: Int { case general, appearance, edit, snippets, data, about }
+    enum Tab: Int, CaseIterable {
+        case general, appearance, edit, snippets, data, about
+
+        var item: SettingsSidebar.Item {
+            switch self {
+            case .general: return .init(title: L("settings.general"), symbol: "gearshape")
+            case .appearance: return .init(title: L("settings.appearance"), symbol: "circle.lefthalf.filled")
+            case .edit: return .init(title: L("app.edit"), symbol: "square.and.pencil")
+            case .snippets: return .init(title: L("settings.snippets"), symbol: "text.badge.plus")
+            case .data: return .init(title: L("settings.data"), symbol: "externaldrive")
+            case .about: return .init(title: L("settings.about"), symbol: "info.circle")
+            }
+        }
+    }
     var rebuildIndex: (() -> String?)?
     var generateOnboarding: ((@escaping (String?) -> Void) -> Void)?
     private let onboardingButton = NSButton(title: L("settings.restoreGuideNotes"), target: nil, action: nil)
@@ -335,6 +347,12 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     private let opacityValue = NSTextField(labelWithString: "100%")
     private let blurValue = NSTextField(labelWithString: "0%")
     private let tabs = NSTabView()
+    private let sidebar = SettingsSidebar(items: Tab.allCases.map(\.item))
+    private let pageTitle = NSTextField(labelWithString: "")
+    private let backButton = NSButton()
+    private let forwardButton = NSButton()
+    private var tabHistory: [Tab] = [.general]
+    private var tabHistoryIndex = 0
     private var symbols: [NSImageView] = []
     private var sliderTicks: [SliderTicks] = []
     private let getAppearance: () -> WindowAppearance
@@ -385,7 +403,13 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         self.getTheme = getTheme; self.setTheme = setTheme
         self.getAppearance = getAppearance; self.setAppearance = setAppearance; self.resetWindowSize = resetWindowSize
         self.updater = updater
-        let window = SettingsWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 610), styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
+        let window = SettingsWindow(contentRect: NSRect(x: 0, y: 0, width: 784, height: 576),
+                                    styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                                    backing: .buffered, defer: false)
+        window.contentMinSize = NSSize(width: 736, height: 464)
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         window.title = L("settings.windowTitle"); window.isReleasedWhenClosed = false; window.center()
         super.init(window: window)
         window.shortcutField = shortcut
@@ -409,52 +433,100 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     private func label(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular, color: NSColor = .labelColor) -> NSTextField {
         let field = NSTextField(labelWithString: text); field.font = .systemFont(ofSize: size, weight: weight); field.textColor = color; return field
     }
-    private func section(_ title: String, icon: String, detail: String, controls: NSView, message: NSTextField? = nil) -> NSView {
+    private func section(_ title: String, icon: String, detail: String, controls: NSView? = nil, message: NSTextField? = nil) -> NSView {
         let heading = NSTextField(wrappingLabelWithString: title)
         heading.font = .systemFont(ofSize: 14, weight: .semibold)
         heading.maximumNumberOfLines = 2
-        heading.preferredMaxLayoutWidth = 160
-        // Wraps to a second line instead of being cut off in longer languages.
         let subtitle = NSTextField(wrappingLabelWithString: detail); subtitle.font = .systemFont(ofSize: 12); subtitle.textColor = .secondaryLabelColor
-        subtitle.maximumNumberOfLines = 2; subtitle.preferredMaxLayoutWidth = 160
-        let textStack = NSStackView(views: [heading, subtitle]); textStack.orientation = .vertical; textStack.alignment = .leading; textStack.spacing = 4
+        subtitle.maximumNumberOfLines = 2
+        let textStack = NSStackView(views: [heading, subtitle]); textStack.orientation = .vertical; textStack.alignment = .leading; textStack.spacing = 2
+        textStack.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        textStack.widthAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true
+        for field in [heading, subtitle] { field.widthAnchor.constraint(equalTo: textStack.widthAnchor).isActive = true }
         let symbol = NSImageView(); symbol.image = NSImage(systemSymbolName: icon, accessibilityDescription: nil)
-        symbol.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 18, weight: .medium)
+        symbol.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 16, weight: .medium)
         symbol.contentTintColor = UIThemes.accent(getAppearance().theme); symbols.append(symbol)
         symbol.imageScaling = .scaleProportionallyDown; symbol.setAccessibilityElement(false)
-        symbol.widthAnchor.constraint(equalToConstant: 32).isActive = true; symbol.heightAnchor.constraint(equalToConstant: 32).isActive = true
-        textStack.widthAnchor.constraint(equalToConstant: 160).isActive = true
-        let spacer = NSView(); spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        let row = NSStackView(views: [symbol, textStack, controls, spacer]); row.orientation = .horizontal; row.alignment = .centerY; row.distribution = .fill; row.spacing = 12
-        controls.setContentHuggingPriority(.required, for: .horizontal)
+        symbol.widthAnchor.constraint(equalToConstant: 24).isActive = true; symbol.heightAnchor.constraint(equalToConstant: 24).isActive = true
+        let summary = NSStackView(views: [symbol, textStack])
+        summary.alignment = .centerY
+        summary.spacing = 12
+        let row = NSStackView()
+        row.alignment = .centerY
+        row.spacing = 12
+        if let controls {
+            row.distribution = .gravityAreas
+            row.addView(summary, in: .leading)
+            row.addView(controls, in: .trailing)
+            controls.setContentHuggingPriority(.required, for: .horizontal)
+        } else {
+            row.addArrangedSubview(summary)
+        }
         let container = NSView(); row.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(row)
         NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: container.topAnchor), row.leadingAnchor.constraint(equalTo: container.leadingAnchor), row.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            row.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
+            row.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 16),
+            row.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -16)
         ])
         if let message {
             message.font = .systemFont(ofSize: 12); message.textColor = .secondaryLabelColor
             message.translatesAutoresizingMaskIntoConstraints = false; container.addSubview(message)
             NSLayoutConstraint.activate([
-                message.topAnchor.constraint(equalTo: row.bottomAnchor, constant: 8), message.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 44),
-                message.trailingAnchor.constraint(equalTo: container.trailingAnchor), message.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+                message.topAnchor.constraint(equalTo: row.bottomAnchor, constant: 4), message.leadingAnchor.constraint(equalTo: textStack.leadingAnchor),
+                message.trailingAnchor.constraint(equalTo: row.trailingAnchor), message.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -12)
             ])
         } else {
-            row.bottomAnchor.constraint(equalTo: container.bottomAnchor).isActive = true
+            row.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -12).isActive = true
         }
         return container
     }
-    private func page(_ sections: [NSView], scrollable: Bool = false) -> NSView {
-        let page = scrollable ? SettingsPage() : NSView()
-        let stack = NSStackView(views: sections)
-        stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 16; stack.translatesAutoresizingMaskIntoConstraints = false
-        page.addSubview(stack)
-        NSLayoutConstraint.activate([stack.topAnchor.constraint(equalTo: page.topAnchor, constant: 16), stack.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16), stack.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -16)])
-        for section in sections { section.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
-        guard scrollable else {
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: page.bottomAnchor, constant: -12).isActive = true
-            return page
+    private func group(_ title: String?, _ sections: [NSView]) -> NSView {
+        let card = NSBox()
+        card.boxType = .custom
+        card.borderWidth = 0
+        card.cornerRadius = 12
+        card.contentViewMargins = .zero
+        card.fillColor = NSColor.labelColor.withAlphaComponent(0.045)
+        let content = NSView()
+        card.contentView = content
+        let rows = NSStackView()
+        rows.orientation = .vertical
+        rows.alignment = .centerX
+        rows.spacing = 0
+        rows.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(rows)
+        NSLayoutConstraint.activate([
+            rows.leadingAnchor.constraint(equalTo: content.leadingAnchor), rows.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            rows.topAnchor.constraint(equalTo: content.topAnchor), rows.bottomAnchor.constraint(equalTo: content.bottomAnchor)
+        ])
+        for (index, section) in sections.enumerated() {
+            if index > 0 {
+                let divider = NSBox()
+                divider.boxType = .separator
+                rows.addArrangedSubview(divider)
+                divider.widthAnchor.constraint(equalTo: rows.widthAnchor, constant: -32).isActive = true
+            }
+            rows.addArrangedSubview(section)
+            section.widthAnchor.constraint(equalTo: rows.widthAnchor).isActive = true
         }
+        guard let title else { return card }
+        let heading = label(title, size: 14, weight: .semibold)
+        let group = NSStackView(views: [heading, card])
+        group.orientation = .vertical
+        group.alignment = .leading
+        group.spacing = 8
+        card.widthAnchor.constraint(equalTo: group.widthAnchor).isActive = true
+        return group
+    }
+
+    private func page(_ sections: [NSView]) -> NSView {
+        let page = SettingsPage()
+        let stack = NSStackView(views: sections)
+        stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 24; stack.translatesAutoresizingMaskIntoConstraints = false
+        page.addSubview(stack)
+        NSLayoutConstraint.activate([stack.topAnchor.constraint(equalTo: page.topAnchor, constant: 20), stack.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 24), stack.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -24)])
+        for section in sections { section.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
         let scroll = NSScrollView()
         scroll.drawsBackground = false; scroll.hasVerticalScroller = true; scroll.autohidesScrollers = true
         scroll.documentView = page
@@ -463,7 +535,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
             page.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
             page.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
             page.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
-            stack.bottomAnchor.constraint(equalTo: page.bottomAnchor, constant: -12)
+            stack.bottomAnchor.constraint(equalTo: page.bottomAnchor, constant: -24)
         ])
         return scroll
     }
@@ -481,9 +553,6 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         return controls
     }
     private func buildUI(_ window: SettingsWindow) {
-        let title = label(L("settings.title"), size: 20, weight: .semibold)
-        let description = label(L("settings.subtitle"), size: 12, color: .secondaryLabelColor)
-        let header = NSStackView(views: [title, description]); header.orientation = .vertical; header.alignment = .leading; header.spacing = 4
         let clear = NSButton(title: L("settings.clear"), target: self, action: #selector(clearPressed)); clear.bezelStyle = .rounded; clear.setAccessibilityLabel(L("settings.clearGlobalShortcut"))
         let reset = NSButton(title: L("settings.reset"), target: self, action: #selector(resetPressed)); reset.bezelStyle = .rounded
         shortcut.widthAnchor.constraint(greaterThanOrEqualToConstant: 112).isActive = true
@@ -558,8 +627,8 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         themePreview.translatesAutoresizingMaskIntoConstraints = false; previewBox.addSubview(themePreview)
         NSLayoutConstraint.activate([themePreview.leadingAnchor.constraint(equalTo: previewBox.leadingAnchor, constant: 12), themePreview.trailingAnchor.constraint(equalTo: previewBox.trailingAnchor, constant: -12), themePreview.topAnchor.constraint(equalTo: previewBox.topAnchor, constant: 8), themePreview.bottomAnchor.constraint(equalTo: previewBox.bottomAnchor, constant: -8)])
         let previewRow = NSView(); previewBox.translatesAutoresizingMaskIntoConstraints = false; previewRow.addSubview(previewBox)
-        NSLayoutConstraint.activate([previewBox.leadingAnchor.constraint(equalTo: previewRow.leadingAnchor, constant: 44), previewBox.trailingAnchor.constraint(equalTo: previewRow.trailingAnchor), previewBox.topAnchor.constraint(equalTo: previewRow.topAnchor), previewBox.bottomAnchor.constraint(equalTo: previewRow.bottomAnchor)])
-        let themeGroup = NSStackView(views: [themeSection, previewRow]); themeGroup.orientation = .vertical; themeGroup.alignment = .leading; themeGroup.spacing = 8
+        NSLayoutConstraint.activate([previewBox.leadingAnchor.constraint(equalTo: previewRow.leadingAnchor, constant: 52), previewBox.trailingAnchor.constraint(equalTo: previewRow.trailingAnchor, constant: -16), previewBox.topAnchor.constraint(equalTo: previewRow.topAnchor), previewBox.bottomAnchor.constraint(equalTo: previewRow.bottomAnchor, constant: -12)])
+        let themeGroup = NSStackView(views: [themeSection, previewRow]); themeGroup.orientation = .vertical; themeGroup.alignment = .leading; themeGroup.spacing = 0
         themeSection.widthAnchor.constraint(equalTo: themeGroup.widthAnchor).isActive = true; previewRow.widthAnchor.constraint(equalTo: themeGroup.widthAnchor).isActive = true
         for scheme in WindowColorScheme.allCases {
             colorSchemePicker.addItem(withTitle: scheme.title)
@@ -589,7 +658,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         resetWindowSizeButton.target = self; resetWindowSizeButton.action = #selector(resetWindowSizePressed)
         resetWindowSizeButton.setAccessibilityLabel(L("settings.resetWindowSize"))
         let sizeSection = section(L("settings.windowSize"), icon: "arrow.up.left.and.arrow.down.right", detail: L("settings.windowSizeDetail"), controls: resetWindowSizeButton)
-        tabs.tabViewType = .topTabsBezelBorder
+        tabs.tabViewType = .noTabsNoBorder
         for (title, value) in [(L("settings.languageSystem"), "system"), ("English", "en"), ("简体中文", "zh-Hans"), ("繁體中文", "zh-Hant"), ("日本語", "ja")] {
             languagePicker.addItem(withTitle: title); languagePicker.lastItem?.representedObject = value
         }
@@ -597,27 +666,88 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         languagePicker.setAccessibilityLabel(L("settings.language"))
         let languageSection = section(L("settings.language"), icon: "globe", detail: L("settings.languageDetail"), controls: languagePicker, message: NSTextField(wrappingLabelWithString: L("settings.languageHint")))
         snippetsEditor.save = { [weak self] snippets in self?.saveSnippets?(snippets) }
-        let snippetsSection = section(L("settings.snippets"), icon: "text.badge.plus", detail: L("settings.snippetsDetail"), controls: NSView(), message: NSTextField(wrappingLabelWithString: L("settings.snippetsHint")))
-        let pages: [(Tab, String, NSView)] = [
-            (.general, L("settings.general"), page([loginSection, languageSection, shortcutSection, updateSection])),
-            (.appearance, L("settings.appearance"), page([colorSchemeSection, uiThemeSection, typographySection, paperSection, textureStrengthSection, opacitySection, blurSection, sizeSection, themeGroup], scrollable: true)),
-            (.edit, L("app.edit"), page([vimSection, vimEscapeSection, indentSection, codeLineNumbers, relativeLineNumbers])),
-            (.snippets, L("settings.snippets"), page([snippetsSection, snippetsEditor])),
-            (.data, L("settings.data"), page([storageSection, backupSection, historySection, trashSection, rebuildSection])),
-            (.about, L("settings.about"), aboutPage()),
+        let snippetsSection = section(L("settings.snippets"), icon: "text.badge.plus", detail: L("settings.snippetsDetail"),
+                                      message: NSTextField(wrappingLabelWithString: L("settings.snippetsHint")))
+        let pages: [(Tab, NSView)] = [
+            (.general, page([group(L("settings.groupApp"), [loginSection, updateSection]),
+                             group(L("settings.groupPreferences"), [languageSection, shortcutSection])])),
+            (.appearance, page([group(L("settings.groupStyle"), [colorSchemeSection, uiThemeSection, typographySection]),
+                                group(L("settings.groupWindow"), [paperSection, textureStrengthSection, opacitySection, blurSection, sizeSection]),
+                                group(nil, [themeGroup])])),
+            (.edit, page([group("Vim", [vimSection, vimEscapeSection]),
+                          group(L("settings.groupCodeEditing"), [indentSection, codeLineNumbers, relativeLineNumbers])])),
+            (.snippets, page([group(nil, [snippetsSection]), snippetsEditor])),
+            (.data, page([group(nil, [storageSection]), group(L("settings.groupRecovery"), [backupSection, historySection, trashSection, rebuildSection])])),
+            (.about, aboutPage()),
         ]
-        for (tab, title, content) in pages {
+        for (tab, content) in pages {
             precondition(tab.rawValue == tabs.numberOfTabViewItems, "tabs must be added in Tab order")
-            let item = NSTabViewItem(identifier: title); item.label = title; item.view = content; tabs.addTabViewItem(item)
+            let item = NSTabViewItem(identifier: tab.rawValue)
+            item.label = tab.item.title
+            item.view = content
+            tabs.addTabViewItem(item)
         }
-        let stack = NSStackView(views: [header, tabs]); stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 16
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        window.contentView?.addSubview(stack)
+        buildNavigation(in: window)
+    }
+
+    private func buildNavigation(in window: SettingsWindow) {
+        guard let root = window.contentView else { return }
+        sidebar.onSelect = { [weak self] index in
+            if let tab = Tab(rawValue: index) { self?.select(tab) }
+        }
+        configureNavigationButton(backButton, icon: "chevron.left", title: L("settings.navigationBack"),
+                                  action: #selector(goBack), shortcut: "[")
+        configureNavigationButton(forwardButton, icon: "chevron.right", title: L("settings.navigationForward"),
+                                  action: #selector(goForward), shortcut: "]")
+        pageTitle.font = .systemFont(ofSize: 24, weight: .semibold)
+        let titleRow = NSStackView(views: [backButton, forwardButton, pageTitle])
+        titleRow.alignment = .centerY
+        titleRow.spacing = 4
+        titleRow.setCustomSpacing(12, after: forwardButton)
+
+        let divider = NSBox()
+        divider.boxType = .custom
+        divider.borderWidth = 0
+        divider.contentViewMargins = .zero
+        divider.fillColor = .separatorColor
+        let headerLine = NSBox()
+        headerLine.boxType = .separator
+        for view in [sidebar, divider, titleRow, headerLine, tabs] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            root.addSubview(view)
+        }
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: window.contentView!.leadingAnchor, constant: 24), stack.trailingAnchor.constraint(equalTo: window.contentView!.trailingAnchor, constant: -24),
-            stack.topAnchor.constraint(equalTo: window.contentView!.topAnchor, constant: 20), stack.bottomAnchor.constraint(equalTo: window.contentView!.bottomAnchor, constant: -24),
-            tabs.widthAnchor.constraint(equalTo: stack.widthAnchor)
+            sidebar.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            sidebar.topAnchor.constraint(equalTo: root.topAnchor), sidebar.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            sidebar.widthAnchor.constraint(equalToConstant: 168),
+            divider.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor), divider.widthAnchor.constraint(equalToConstant: 1),
+            divider.topAnchor.constraint(equalTo: root.topAnchor), divider.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            titleRow.leadingAnchor.constraint(equalTo: divider.trailingAnchor, constant: 24),
+            titleRow.topAnchor.constraint(equalTo: root.topAnchor, constant: 12),
+            titleRow.heightAnchor.constraint(equalToConstant: 36),
+            titleRow.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -24),
+            headerLine.topAnchor.constraint(equalTo: titleRow.bottomAnchor, constant: 8),
+            headerLine.leadingAnchor.constraint(equalTo: titleRow.leadingAnchor),
+            headerLine.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -24),
+            tabs.topAnchor.constraint(equalTo: headerLine.bottomAnchor),
+            tabs.leadingAnchor.constraint(equalTo: divider.trailingAnchor), tabs.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            tabs.bottomAnchor.constraint(equalTo: root.bottomAnchor)
         ])
+        window.initialFirstResponder = nil
+        displaySelectedTab()
+    }
+
+    private func configureNavigationButton(_ button: NSButton, icon: String, title: String, action: Selector, shortcut: String) {
+        button.image = NSImage(systemSymbolName: icon, accessibilityDescription: nil)
+        button.imagePosition = .imageOnly
+        button.bezelStyle = .rounded
+        button.target = self
+        button.action = action
+        button.toolTip = title
+        button.setAccessibilityLabel(title)
+        button.keyEquivalent = shortcut
+        button.keyEquivalentModifierMask = .command
+        button.widthAnchor.constraint(equalToConstant: 32).isActive = true
     }
     private func aboutPage() -> NSView {
         let page = NSView()
@@ -742,7 +872,31 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         guard let value = languagePicker.selectedItem?.representedObject as? String, value == "system" || Localization.supported.contains(value) else { return }
         UserDefaults.standard.set(value, forKey: "language"); languageChanged?()
     }
-    func select(_ tab: Tab) { tabs.selectTabViewItem(at: tab.rawValue) }
+    func select(_ tab: Tab) {
+        guard tabHistory[tabHistoryIndex] != tab else { return }
+        tabHistory.removeSubrange((tabHistoryIndex + 1)..<tabHistory.count)
+        tabHistory.append(tab)
+        tabHistoryIndex = tabHistory.count - 1
+        displaySelectedTab()
+    }
+    @objc private func goBack() {
+        guard tabHistoryIndex > 0 else { return }
+        tabHistoryIndex -= 1
+        displaySelectedTab()
+    }
+    @objc private func goForward() {
+        guard tabHistoryIndex + 1 < tabHistory.count else { return }
+        tabHistoryIndex += 1
+        displaySelectedTab()
+    }
+    private func displaySelectedTab() {
+        let tab = tabHistory[tabHistoryIndex]
+        tabs.selectTabViewItem(at: tab.rawValue)
+        sidebar.select(tab.rawValue)
+        pageTitle.stringValue = tab.item.title
+        backButton.isEnabled = tabHistoryIndex > 0
+        forwardButton.isEnabled = tabHistoryIndex + 1 < tabHistory.count
+    }
     /// Loads snippets.json into the editor; on the first show and after the
     /// notes folder changes, not on every refresh, so edits in progress stay.
     func reloadSnippets() {
@@ -823,6 +977,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     }
     private func applySettingsAccent(_ theme: String) {
         let accent = UIThemes.accent(theme)
+        sidebar.accent = accent
         symbols.forEach { $0.contentTintColor = accent }
         for toggle in [loginSwitch, updateSwitch, vimSwitch, vimDoubleEscapeSwitch, codeLineNumbersSwitch, relativeCodeLineNumbersSwitch] {
             toggle.accentColor = accent
@@ -958,8 +1113,8 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     }
     func testEditingControlsVisible() -> Bool {
         // A tab is laid out only while selected, so check each page on its own tab.
-        let selected = tabs.selectedTabViewItem.map { tabs.indexOfTabViewItem($0) } ?? Tab.edit.rawValue
-        defer { tabs.selectTabViewItem(at: selected) }
+        let selected = tabHistory[tabHistoryIndex]
+        defer { select(selected) }
         func fits(_ views: [NSView], on tab: Tab) -> Bool {
             select(tab); window?.contentView?.layoutSubtreeIfNeeded()
             guard let view = tabs.tabViewItem(at: tab.rawValue).view else { return false }
@@ -974,8 +1129,26 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     func testToggleVimDoubleEscape() { vimDoubleEscapeSwitch.performClick(nil) }
     func testSnippetsEditor() -> SnippetsEditor { snippetsEditor }
     func testTabCount() -> Int { tabs.numberOfTabViewItems }
+    func testSettingsNavigation() -> Bool {
+        func shows(_ tab: Tab) -> Bool {
+            sidebar.selectedIndex == tab.rawValue
+                && tabs.selectedTabViewItem === tabs.tabViewItem(at: tab.rawValue)
+                && pageTitle.stringValue == tab.item.title
+        }
+        guard shows(.general), !backButton.isEnabled, !forwardButton.isEnabled else { return false }
+        sidebar.select(Tab.appearance.rawValue)
+        guard shows(.appearance), backButton.isEnabled, !forwardButton.isEnabled else { return false }
+        select(.data)
+        backButton.performClick(nil)
+        guard shows(.appearance), forwardButton.isEnabled else { return false }
+        forwardButton.performClick(nil)
+        guard shows(.data), !forwardButton.isEnabled else { return false }
+        backButton.performClick(nil)
+        sidebar.select(Tab.edit.rawValue)
+        return shows(.edit) && !forwardButton.isEnabled
+    }
     func testVimSwitchState() -> Bool { vimSwitch.state == .on }
-    func testSelectSettingsTab(_ index: Int) { tabs.selectTabViewItem(at: index) }
+    func testSelectSettingsTab(_ index: Int) { if let tab = Tab(rawValue: index) { select(tab) } }
     func testAboutControls() -> Bool {
         select(.about)
         window?.contentView?.layoutSubtreeIfNeeded()
@@ -1002,7 +1175,8 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
     }
     func testBackupControls() -> Bool {
         select(.data); window?.contentView?.layoutSubtreeIfNeeded()
-        guard let page = tabs.tabViewItem(at: Tab.data.rawValue).view else { return false }
+        guard let view = tabs.tabViewItem(at: Tab.data.rawValue).view else { return false }
+        let page = (view as? NSScrollView)?.documentView ?? view
         for (mode, expected) in [("off", 0), ("unlimited", -1), ("limited", 7)] {
             guard let index = backupMode.itemArray.firstIndex(where: { ($0.representedObject as? String) == mode }) else { return false }
             backupMode.selectItem(at: index); backupCount.integerValue = 7; backupChanged()
@@ -1118,7 +1292,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         refresh()
         if !snippetsLoaded { reloadSnippets() }
         #if INKFLIT_NATIVE_TEST
-        if let value = ProcessInfo.processInfo.environment["INKFLIT_TEST_TAB"], let index = Int(value), index >= 0, index < tabs.numberOfTabViewItems { tabs.selectTabViewItem(at: index) }
+        if let value = ProcessInfo.processInfo.environment["INKFLIT_TEST_TAB"], let index = Int(value), let tab = Tab(rawValue: index) { select(tab) }
         #endif
         showWindow(nil); NSApp.activate(ignoringOtherApps: true); window?.makeKeyAndOrderFront(nil)
     }
