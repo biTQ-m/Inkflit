@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-01
+
+### Added
+
+- Paste images from the clipboard, drop images from Finder, or use the attachment picker to add images and other files. Browse attachments in the current note with `⌘⇧A`. Hover over an image for a thumbnail or click to open a zoomable preview.
+- Preview and search deleted notes and earlier versions before restoring a copy. Open recovery from Settings → Data or directly from the command palette. Restoring a deleted note brings back its attachments.
+- Search code block languages by name or alias, such as `md` or `py`. Select Markdown to highlight its headings, list markers, emphasis, links, and inline code.
+
+### Changed
+
+- Show distinct icons for common attachment types, with space on both sides of inline icons. Store new attachments with their note so they follow it into Trash.
+- Keep blank notes without attachments out of Trash. `⌘U` still undoes recent deletions.
+- Organize Settings in a sidebar with back and forward navigation. When Esc would hide the note while Settings is open, bring Settings forward on the note's display.
+
 ## [0.6.0] - 2026-11-24
 
 - Check for new releases automatically or manually from Settings → General. Automatic checks can be turned off.

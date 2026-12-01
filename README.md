@@ -21,6 +21,8 @@ A local-first floating note app for macOS, with Markdown, Vim editing, code high
 
 <p align="center"><img src="docs/images/settings.png" alt="Inkflit preferences" width="560" /></p>
 
+Use the Settings sidebar to browse categories and the arrows to go back or forward. When Esc would hide the note while Settings is open, Settings comes to the front on the note’s display.
+
 On first launch, Inkflit creates seven guide notes in your system language. Settings → About → Restore Guide Notes adds a fresh set before your existing notes and opens the welcome note, using the current app language.
 
 The Mac release is built for Apple Silicon. Run `./scripts/package-release.sh` to create an unsigned-for-distribution DMG; the app is ad hoc signed and not notarized.
@@ -93,7 +95,7 @@ In Vim insert mode, or with Vim turned off, type `/` on an empty line to choose 
   - `min` alone means minutes; `mph` and `nmi` are available.
   - Type `@fn`, `@unit` or `@cur` to insert a function, unit or currency code.
 - **sum / avg / count:** Extract and sum or average numbers without evaluating expressions or converting units (for example, `2+3=` counts two numbers); count nonempty items, words and characters. Lines beginning `//` are excluded.
-- **code:** Select a language for highlighting. Preview GitHub, Solarized or One Light / One Dark in Settings → Appearance. Choose Follow System, Light, or Dark in the same settings to control Inkflit’s appearance and its code theme. Indent with 2 spaces, 4 spaces or tabs. Brackets and quotes are paired, Return auto-indents, Tab indents and Shift-Tab outdents. `⌘C` copies the block content when nothing is selected.
+- **code:** Select a language for highlighting. Preview GitHub, Solarized or One Light / One Dark in Settings → Appearance. Choose Follow System, Light, or Dark in the same settings to control Inkflit’s appearance and its code theme. Indent with 2 spaces, 4 spaces or tabs. Brackets and quotes are paired, Return auto-indents, Tab indents and Shift-Tab outdents. `⌘C` copies the block content when nothing is selected. Use `⌘L` to search languages by name or alias. Select Markdown to highlight headings, lists, emphasis, links and inline code.
 
 Blocks use Inkflit text markers such as `:::inkflit math` and `:::end` in the note, rather than code fences. Legacy blocks remain readable. A note whose first line is a block keyword (`list`, `math`, `sum`, `avg`, `count`, or `code` with an optional language such as `code js`) applies it to the whole note and skips the blocks inside it; a whole-note code mode treats everything as code. Exchange rates come from [Frankfurter](https://frankfurter.dev/); requests fetch public rates and do not upload notes. Unavailable rates are not invented.
 
@@ -113,7 +115,9 @@ Snippets do not appear inside code or right after a letter. The public IP is fet
 
 ## Notes and storage
 
-Notes are stored as individual UTF-8 Markdown files in `~/Documents/Inkflit/notes/`, with an `index.json` for ordering and selection. Feature blocks use Inkflit markers. In Settings, select another folder, configure per-note backup retention (off, a count, or unlimited), restore a backup or deleted note, and rebuild a damaged index from note files. A previous version is saved at most once per note every five minutes while editing. Changing retention does not immediately delete existing versions; the limit is applied when a new version is created. Deleted notes remain in `trash/`; restoring creates a new note and keeps the original. Changing folders copies the complete store and keeps the original. Inkflit does not provide cloud sync; regularly back up the whole store separately. Continuous edits are saved after 0.5 seconds of inactivity, normally at least every 2 seconds while typing. Switching notes, hiding the window, changing storage location or quitting flushes pending changes immediately. Save errors remain visible and a failed save blocks quitting; an unexpected crash can lose unsaved recent edits.
+Notes are stored as individual UTF-8 Markdown files in `~/Documents/Inkflit/notes/`, with an `index.json` for ordering and selection. Feature blocks use Inkflit markers. In Settings, select another folder, configure per-note backup retention (off, a count, or unlimited), restore a backup or deleted note, and rebuild a damaged index from note files. A previous version is saved at most once per note every five minutes while editing. Changing retention does not immediately delete existing versions; the limit is applied when a new version is created. Deleted notes with text or attachments remain in `trash/`; restoring creates a new note and keeps the original. Changing folders copies the complete store and keeps the original. Inkflit does not provide cloud sync; regularly back up the whole store separately. Continuous edits are saved after 0.5 seconds of inactivity, normally at least every 2 seconds while typing. Switching notes, hiding the window, changing storage location or quitting flushes pending changes immediately. Save errors remain visible and a failed save blocks quitting; an unexpected crash can lose unsaved recent edits.
+
+In Settings → Data or the command palette, search and preview deleted notes and previous versions before restoring a copy. Blank notes without attachments stay out of Trash and can still be recovered with `⌘U` within 12 seconds.
 
 Markdown checkboxes (`[ ]`, `[x]`, `- [ ]`) are clickable in the editor; their source remains Markdown. `//` at the start of a line comments that line. Language-labelled Markdown code fences are highlighted.
 

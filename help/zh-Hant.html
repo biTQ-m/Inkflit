@@ -32,7 +32,7 @@
   <p>底列顯示目前筆記的建立時間（本地時間）。在開始記錄建立時間之前就有的筆記不顯示日期。</p>
   <h3>刪除與復原</h3>
   <p><kbd>⌘D</kbd> 直接刪除目前筆記。提示會保留 12 秒，按 <kbd>⌘U</kbd> 或點擊提示就能找回。</p>
-  <p class="tip">刪除的筆記會放進回收站資料夾。透過「設定 → 資料 → 還原已刪除筆記…」，可將回收站裡的筆記還原成一則新筆記。</p>
+  <p class="tip">有正文或附件的筆記刪除後會放進回收站資料夾。透過「設定 → 資料 → 還原已刪除筆記…」，可將回收站裡的筆記還原成一則新筆記。</p>
 </section>
 
 <section id="palette">
@@ -421,7 +421,7 @@ ans / 2 =
   <h2>程式碼</h2>
   <ul>
     <li><b>整篇程式碼筆記：</b>第一行寫 <code>code js</code>，整篇依這種語言突顯和編輯。<kbd>⌘L</kbd> 改的是第一行的語言。</li>
-    <li><kbd>⌘L</kbd> 選擇目前程式碼區塊的語言。</li>
+    <li><kbd>⌘L</kbd> 開啟語言搜尋。輸入名稱或別名（如 <code>md</code>）後按 <kbd>Return</kbd>。Markdown 會突顯標題、清單、強調、連結和行內程式碼。</li>
     <li>括號和引號會自動補上。<kbd>Return</kbd> 保持縮排，<kbd>Tab</kbd> 縮排，<kbd>⇧Tab</kbd> 取消縮排。</li>
     <li>沒有選取內容時，<kbd>⌘C</kbd> 複製整個程式碼區塊。</li>
   </ul>
@@ -444,6 +444,7 @@ ans / 2 =
 <section id="settings">
   <h2>設定</h2>
   <p>按 <kbd>⌘,</kbd> 或透過選單列圖示開啟設定。大部分選項在命令面板裡也能修改。</p>
+  <p>設定以側欄分類，支援返回和前進。設定仍開啟時，觸發收起筆記的 Esc 操作會讓設定在筆記所在螢幕顯示到前景。</p>
   <table>
     <thead><tr><th>分頁</th><th>選項</th></tr></thead>
     <tbody>
@@ -484,7 +485,7 @@ ans / 2 =
   <h3>備份與還原</h3>
   <ul>
     <li>編輯時，每則筆記最多每五分鐘保留一個舊版本。在「設定 → 資料 → 自動備份」選擇保留數量。</li>
-    <li>「還原歷史版本…」和「還原已刪除筆記…」都會新增一則筆記，原檔案保留不動。</li>
+    <li>從「設定 → 資料」或指令面板開啟「還原歷史版本…」或「還原已刪除筆記…」。搜尋並預覽內容後可還原為新筆記。沒有附件的空白筆記不會進入回收站，12 秒內仍可按 <kbd>⌘U</kbd> 復原。</li>
     <li>如果 <code>index.json</code> 損壞，「重建索引…」會依筆記檔案重新產生索引，舊索引會保留。</li>
   </ul>
   <p>變更儲存位置時，會把整個儲存目錄複製過去，原目錄保留不動。</p>
@@ -510,7 +511,7 @@ claude mcp add --transport stdio --scope user inkflit -- /Applications/Inkflit.a
   <ul>
     <li>用 <code>index</code>（Inkflit 裡顯示的序號）或穩定的 <code>id</code> 指定筆記。增刪筆記後序號會變動。</li>
     <li>新筆記預設加在最後。<code>position</code> 可以設為 <code>"first"</code>、<code>"last"</code> 或一個數字，放到其他位置。</li>
-    <li>刪除的筆記進入回收站。</li>
+    <li>有正文或附件的筆記刪除後進入回收站。</li>
   </ul>
   <h3>連結</h3>
   <pre><code>open 'inkflit://note/append?index=2&amp;content=Remember%20milk'

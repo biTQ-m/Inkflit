@@ -32,7 +32,7 @@
   <p>The footer shows when the current note was created, in your local time. Notes created before this was recorded show no date.</p>
   <h3>Deleting and undoing</h3>
   <p><kbd>⌘D</kbd> deletes the current note right away. A notice stays for 12 seconds; press <kbd>⌘U</kbd> or click it to bring the note back.</p>
-  <p class="tip">Deleted notes go to the Trash folder. <b>Settings → Data → Restore deleted note…</b> brings a Trash item back as a new note.</p>
+  <p class="tip">Deleted notes with text or attachments go to the Trash folder. <b>Settings → Data → Restore deleted note…</b> brings a Trash item back as a new note.</p>
 </section>
 
 <section id="palette">
@@ -421,7 +421,7 @@ ans / 2 =
   <h2>Code</h2>
   <ul>
     <li><b>Whole-note code:</b> make the first line <code>code js</code> to highlight and edit the whole note as that language. <kbd>⌘L</kbd> changes the language on the first line.</li>
-    <li><kbd>⌘L</kbd> chooses the language of the current code block.</li>
+    <li><kbd>⌘L</kbd> opens language search. Type a name or alias such as <code>md</code> and press <kbd>Return</kbd>. Markdown highlights headings, lists, emphasis, links and inline code.</li>
     <li>Brackets and quotes are closed for you. <kbd>Return</kbd> keeps the indentation, <kbd>Tab</kbd> indents and <kbd>⇧Tab</kbd> outdents.</li>
     <li>With nothing selected, <kbd>⌘C</kbd> copies the whole block.</li>
   </ul>
@@ -444,6 +444,7 @@ ans / 2 =
 <section id="settings">
   <h2>Settings</h2>
   <p>Open Settings with <kbd>⌘,</kbd> or from the menu bar icon. Most options are also in the command palette.</p>
+  <p>Use the Settings sidebar to browse categories and the arrows to go back or forward. When Esc would hide the note while Settings is open, Settings comes to the front on the note’s display.</p>
   <table>
     <thead><tr><th>Tab</th><th>Options</th></tr></thead>
     <tbody>
@@ -484,7 +485,7 @@ ans / 2 =
   <h3>Backups and recovery</h3>
   <ul>
     <li>While you edit, the previous version of a note is kept at most once every five minutes. Choose how many to keep in <b>Settings → Data → Automatic backups</b>.</li>
-    <li><b>Restore a previous version…</b> and <b>Restore deleted note…</b> create a new note and leave the original file in place.</li>
+    <li>Use <b>Restore a previous version…</b> or <b>Restore deleted note…</b> in Settings → Data or the command palette. Search and preview contents before restoring a copy. Blank notes without attachments stay out of Trash and can still be recovered with <kbd>⌘U</kbd> within 12 seconds.</li>
     <li>If <code>index.json</code> is damaged, <b>Rebuild index…</b> recreates it from the note files. The old index is kept.</li>
   </ul>
   <p>Choosing another folder copies the whole store there and keeps the original.</p>
@@ -510,7 +511,7 @@ claude mcp add --transport stdio --scope user inkflit -- /Applications/Inkflit.a
   <ul>
     <li>Pick a note by <code>index</code> (the number shown in Inkflit) or by its stable <code>id</code>. Indices shift when notes are added or deleted.</li>
     <li>New notes go to the end. Pass <code>position</code> as <code>"first"</code>, <code>"last"</code> or a number to place them elsewhere.</li>
-    <li>Deleted notes go to the Trash.</li>
+    <li>Deleted notes with text or attachments go to the Trash.</li>
   </ul>
   <h3>Links</h3>
   <pre><code>open 'inkflit://note/append?index=2&amp;content=Remember%20milk'

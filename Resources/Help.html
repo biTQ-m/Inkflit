@@ -106,7 +106,7 @@
 <body>
 <div class="layout">
 <nav>
-  <div class="brand"><span class="app-icon" aria-hidden="true"></span><div><b>Inkflit</b><span><span id="brand-label"></span> · 0.6.0</span></div></div>
+  <div class="brand"><span class="app-icon" aria-hidden="true"></span><div><b>Inkflit</b><span><span id="brand-label"></span> · 0.6.1</span></div></div>
   <input id="q" type="search" autocomplete="off">
   <ol id="toc"></ol>
   <p class="empty" id="empty"></p>
@@ -117,7 +117,7 @@
     <div><h1 id="title"></h1><p id="tagline"></p></div>
   </header>
   <div id="content"></div>
-  <footer>Inkflit 0.6.0 · © 2026 phpz.org · <a href="https://inkflit.phpz.org/">inkflit.phpz.org</a> · <a href="https://github.com/dofy/Inkflit">GitHub</a></footer>
+  <footer>Inkflit 0.6.1 · © 2026 phpz.org · <a href="https://inkflit.phpz.org/">inkflit.phpz.org</a> · <a href="https://github.com/dofy/Inkflit">GitHub</a></footer>
 </main>
 </div>
 <template data-lang="en">
@@ -155,7 +155,7 @@
   <p>The footer shows when the current note was created, in your local time. Notes created before this was recorded show no date.</p>
   <h3>Deleting and undoing</h3>
   <p><kbd>⌘D</kbd> deletes the current note right away. A notice stays for 12 seconds; press <kbd>⌘U</kbd> or click it to bring the note back.</p>
-  <p class="tip">Deleted notes go to the Trash folder. <b>Settings → Data → Restore deleted note…</b> brings a Trash item back as a new note.</p>
+  <p class="tip">Deleted notes with text or attachments go to the Trash folder. <b>Settings → Data → Restore deleted note…</b> brings a Trash item back as a new note.</p>
 </section>
 
 <section id="palette">
@@ -606,7 +606,7 @@ ans / 2 =
   <h2>Code</h2>
   <ul>
     <li><b>Whole-note code:</b> make the first line <code>code js</code> to highlight and edit the whole note as that language. <kbd>⌘L</kbd> changes the language on the first line.</li>
-    <li><kbd>⌘L</kbd> chooses the language of the current code block.</li>
+    <li><kbd>⌘L</kbd> opens language search. Type a name or alias such as <code>md</code> and press <kbd>Return</kbd>. Markdown highlights headings, lists, emphasis, links and inline code.</li>
     <li>Brackets and quotes are closed for you. <kbd>Return</kbd> keeps the indentation, <kbd>Tab</kbd> indents and <kbd>⇧Tab</kbd> outdents.</li>
     <li>With nothing selected, <kbd>⌘C</kbd> copies the whole block.</li>
   </ul>
@@ -629,6 +629,7 @@ ans / 2 =
 <section id="settings">
   <h2>Settings</h2>
   <p>Open Settings with <kbd>⌘,</kbd> or from the menu bar icon. Most options are also in the command palette.</p>
+  <p>Use the Settings sidebar to browse categories and the arrows to go back or forward. When Esc would hide the note while Settings is open, Settings comes to the front on the note’s display.</p>
   <table>
     <thead><tr><th>Tab</th><th>Options</th></tr></thead>
     <tbody>
@@ -669,7 +670,7 @@ ans / 2 =
   <h3>Backups and recovery</h3>
   <ul>
     <li>While you edit, the previous version of a note is kept at most once every five minutes. Choose how many to keep in <b>Settings → Data → Automatic backups</b>.</li>
-    <li><b>Restore a previous version…</b> and <b>Restore deleted note…</b> create a new note and leave the original file in place.</li>
+    <li>Use <b>Restore a previous version…</b> or <b>Restore deleted note…</b> in Settings → Data or the command palette. Search and preview contents before restoring a copy. Blank notes without attachments stay out of Trash and can still be recovered with <kbd>⌘U</kbd> within 12 seconds.</li>
     <li>If <code>index.json</code> is damaged, <b>Rebuild index…</b> recreates it from the note files. The old index is kept.</li>
   </ul>
   <p>Choosing another folder copies the whole store there and keeps the original.</p>
@@ -695,7 +696,7 @@ claude mcp add --transport stdio --scope user inkflit -- /Applications/Inkflit.a
   <ul>
     <li>Pick a note by <code>index</code> (the number shown in Inkflit) or by its stable <code>id</code>. Indices shift when notes are added or deleted.</li>
     <li>New notes go to the end. Pass <code>position</code> as <code>"first"</code>, <code>"last"</code> or a number to place them elsewhere.</li>
-    <li>Deleted notes go to the Trash.</li>
+    <li>Deleted notes with text or attachments go to the Trash.</li>
   </ul>
   <h3>Links</h3>
   <pre><code>open 'inkflit://note/append?index=2&amp;content=Remember%20milk'
@@ -751,7 +752,7 @@ open 'inkflit://note/get?index=1'</code></pre>
   <p>底栏显示当前笔记的创建时间（本地时间）。在记录创建时间之前就有的笔记不显示日期。</p>
   <h3>删除与撤销</h3>
   <p><kbd>⌘D</kbd> 直接删除当前笔记。提示会保留 12 秒，按 <kbd>⌘U</kbd> 或点击提示就能找回。</p>
-  <p class="tip">删除的笔记会放进回收站文件夹。通过「设置 → 数据 → 恢复已删除笔记…」，可将回收站里的笔记恢复成一篇新笔记。</p>
+  <p class="tip">有正文或附件的笔记删除后会放进回收站文件夹。通过「设置 → 数据 → 恢复已删除笔记…」，可将回收站里的笔记恢复成一篇新笔记。</p>
 </section>
 
 <section id="palette">
@@ -1202,7 +1203,7 @@ ans / 2 =
   <h2>代码</h2>
   <ul>
     <li><b>整篇代码笔记：</b>第一行写 <code>code js</code>，整篇按这种语言高亮和编辑。<kbd>⌘L</kbd> 改的是第一行的语言。</li>
-    <li><kbd>⌘L</kbd> 选择当前代码块的语言。</li>
+    <li><kbd>⌘L</kbd> 打开语言搜索。输入名称或简称（如 <code>md</code>）后按 <kbd>Return</kbd>。Markdown 会高亮标题、列表、强调、链接和行内代码。</li>
     <li>括号和引号会自动补全。<kbd>Return</kbd> 保持缩进，<kbd>Tab</kbd> 缩进，<kbd>⇧Tab</kbd> 取消缩进。</li>
     <li>没有选中内容时，<kbd>⌘C</kbd> 复制整个代码块。</li>
   </ul>
@@ -1225,6 +1226,7 @@ ans / 2 =
 <section id="settings">
   <h2>设置</h2>
   <p>按 <kbd>⌘,</kbd> 或通过菜单栏图标打开设置。大部分选项在命令面板里也能改。</p>
+  <p>设置以侧栏分类，支持后退和前进。设置仍打开时，触发收起笔记的 Esc 操作会让设置在笔记所在屏幕显示到前台。</p>
   <table>
     <thead><tr><th>标签页</th><th>选项</th></tr></thead>
     <tbody>
@@ -1265,7 +1267,7 @@ ans / 2 =
   <h3>备份与恢复</h3>
   <ul>
     <li>编辑时，每篇笔记最多每五分钟保留一个旧版本。在「设置 → 数据 → 自动备份」选择保留数量。</li>
-    <li>“恢复历史版本…”和“恢复已删除笔记…”都会新建一篇笔记，原文件保留不动。</li>
+    <li>从「设置 → 数据」或命令面板打开“恢复历史版本…”或“恢复已删除笔记…”。搜索、预览内容后可恢复为新笔记。没有附件的空白笔记不进入回收站，12 秒内仍可按 <kbd>⌘U</kbd> 恢复。</li>
     <li>如果 <code>index.json</code> 损坏，“重建索引…”会根据笔记文件重新生成索引，旧索引会保留。</li>
   </ul>
   <p>更改保存位置时，会把整个存储目录复制过去，原目录保留不动。</p>
@@ -1291,7 +1293,7 @@ claude mcp add --transport stdio --scope user inkflit -- /Applications/Inkflit.a
   <ul>
     <li>用 <code>index</code>（Inkflit 里显示的序号）或稳定的 <code>id</code> 指定笔记。增删笔记后序号会变化。</li>
     <li>新笔记默认加在最后。<code>position</code> 可以设为 <code>"first"</code>、<code>"last"</code> 或一个数字，放到其他位置。</li>
-    <li>删除的笔记进入回收站。</li>
+    <li>有正文或附件的笔记删除后进入回收站。</li>
   </ul>
   <h3>链接</h3>
   <pre><code>open 'inkflit://note/append?index=2&amp;content=Remember%20milk'
@@ -1347,7 +1349,7 @@ open 'inkflit://note/get?index=1'</code></pre>
   <p>底列顯示目前筆記的建立時間（本地時間）。在開始記錄建立時間之前就有的筆記不顯示日期。</p>
   <h3>刪除與復原</h3>
   <p><kbd>⌘D</kbd> 直接刪除目前筆記。提示會保留 12 秒，按 <kbd>⌘U</kbd> 或點擊提示就能找回。</p>
-  <p class="tip">刪除的筆記會放進回收站資料夾。透過「設定 → 資料 → 還原已刪除筆記…」，可將回收站裡的筆記還原成一則新筆記。</p>
+  <p class="tip">有正文或附件的筆記刪除後會放進回收站資料夾。透過「設定 → 資料 → 還原已刪除筆記…」，可將回收站裡的筆記還原成一則新筆記。</p>
 </section>
 
 <section id="palette">
@@ -1798,7 +1800,7 @@ ans / 2 =
   <h2>程式碼</h2>
   <ul>
     <li><b>整篇程式碼筆記：</b>第一行寫 <code>code js</code>，整篇依這種語言突顯和編輯。<kbd>⌘L</kbd> 改的是第一行的語言。</li>
-    <li><kbd>⌘L</kbd> 選擇目前程式碼區塊的語言。</li>
+    <li><kbd>⌘L</kbd> 開啟語言搜尋。輸入名稱或別名（如 <code>md</code>）後按 <kbd>Return</kbd>。Markdown 會突顯標題、清單、強調、連結和行內程式碼。</li>
     <li>括號和引號會自動補上。<kbd>Return</kbd> 保持縮排，<kbd>Tab</kbd> 縮排，<kbd>⇧Tab</kbd> 取消縮排。</li>
     <li>沒有選取內容時，<kbd>⌘C</kbd> 複製整個程式碼區塊。</li>
   </ul>
@@ -1821,6 +1823,7 @@ ans / 2 =
 <section id="settings">
   <h2>設定</h2>
   <p>按 <kbd>⌘,</kbd> 或透過選單列圖示開啟設定。大部分選項在命令面板裡也能修改。</p>
+  <p>設定以側欄分類，支援返回和前進。設定仍開啟時，觸發收起筆記的 Esc 操作會讓設定在筆記所在螢幕顯示到前景。</p>
   <table>
     <thead><tr><th>分頁</th><th>選項</th></tr></thead>
     <tbody>
@@ -1861,7 +1864,7 @@ ans / 2 =
   <h3>備份與還原</h3>
   <ul>
     <li>編輯時，每則筆記最多每五分鐘保留一個舊版本。在「設定 → 資料 → 自動備份」選擇保留數量。</li>
-    <li>「還原歷史版本…」和「還原已刪除筆記…」都會新增一則筆記，原檔案保留不動。</li>
+    <li>從「設定 → 資料」或指令面板開啟「還原歷史版本…」或「還原已刪除筆記…」。搜尋並預覽內容後可還原為新筆記。沒有附件的空白筆記不會進入回收站，12 秒內仍可按 <kbd>⌘U</kbd> 復原。</li>
     <li>如果 <code>index.json</code> 損壞，「重建索引…」會依筆記檔案重新產生索引，舊索引會保留。</li>
   </ul>
   <p>變更儲存位置時，會把整個儲存目錄複製過去，原目錄保留不動。</p>
@@ -1887,7 +1890,7 @@ claude mcp add --transport stdio --scope user inkflit -- /Applications/Inkflit.a
   <ul>
     <li>用 <code>index</code>（Inkflit 裡顯示的序號）或穩定的 <code>id</code> 指定筆記。增刪筆記後序號會變動。</li>
     <li>新筆記預設加在最後。<code>position</code> 可以設為 <code>"first"</code>、<code>"last"</code> 或一個數字，放到其他位置。</li>
-    <li>刪除的筆記進入回收站。</li>
+    <li>有正文或附件的筆記刪除後進入回收站。</li>
   </ul>
   <h3>連結</h3>
   <pre><code>open 'inkflit://note/append?index=2&amp;content=Remember%20milk'
@@ -1943,7 +1946,7 @@ open 'inkflit://note/get?index=1'</code></pre>
   <p>最初や最後のノートでさらにショートカットを押すと、ページが軽く揺れます。macOS で動きを減らす設定を有効にすると、ページのアニメーションが無効になります。</p>
   <h3>削除と取り消し</h3>
   <p><kbd>⌘D</kbd> で現在のノートをすぐに削除します。通知が 12 秒間表示され、<kbd>⌘U</kbd> を押すか通知をクリックすると元に戻せます。</p>
-  <p class="tip">削除したノートはゴミ箱フォルダに移動します。「設定 → データ → 削除したノートを復元…」で、ゴミ箱のノートを新しいノートとして復元できます。</p>
+  <p class="tip">本文または添付ファイルがあるノートは削除後にゴミ箱フォルダに移動します。「設定 → データ → 削除したノートを復元…」で、ゴミ箱のノートを新しいノートとして復元できます。</p>
 </section>
 
 <section id="palette">
@@ -2394,7 +2397,7 @@ ans / 2 =
   <h2>コード</h2>
   <ul>
     <li><b>ノート全体のコード：</b>1 行目を <code>code js</code> にすると、ノート全体をその言語で表示・編集します。<kbd>⌘L</kbd> は 1 行目の言語を変更します。</li>
-    <li><kbd>⌘L</kbd> で現在のコードブロックの言語を選びます。</li>
+    <li><kbd>⌘L</kbd>で言語の検索を開きます。名前や別名（<code>md</code> など）を入力して <kbd>Return</kbd> を押します。Markdown の見出し、リスト、強調、リンク、インラインコードをハイライトします。</li>
     <li>括弧と引用符は自動で閉じられます。<kbd>Return</kbd> はインデントを保ち、<kbd>Tab</kbd> でインデント、<kbd>⇧Tab</kbd> でインデント解除します。</li>
     <li>何も選択していないときは、<kbd>⌘C</kbd> でブロック全体をコピーします。</li>
   </ul>
@@ -2417,6 +2420,7 @@ ans / 2 =
 <section id="settings">
   <h2>設定</h2>
   <p><kbd>⌘,</kbd> またはメニューバーのアイコンから設定を開きます。ほとんどの項目はコマンドパレットからも変更できます。</p>
+  <p>設定はサイドバーで分類され、前後のページに移動できます。設定を開いたまま Esc でノートを隠そうとすると、設定がノートと同じ画面の手前に表示されます。</p>
   <table>
     <thead><tr><th>タブ</th><th>項目</th></tr></thead>
     <tbody>
@@ -2457,7 +2461,7 @@ ans / 2 =
   <h3>バックアップと復元</h3>
   <ul>
     <li>編集中、各ノートの以前のバージョンを最大 5 分に 1 回保存します。保持する数は「設定 → データ → 自動バックアップ」で選べます。</li>
-    <li>「以前のバージョンを復元…」と「削除したノートを復元…」は新しいノートを作成し、元のファイルはそのまま残します。</li>
+    <li>「設定 → データ」またはコマンドパレットの「以前のバージョンを復元…」「削除したノートを復元…」から、内容を検索してプレビューし、コピーを復元できます。添付ファイルのない空のノートはゴミ箱に入りませんが、12 秒以内なら <kbd>⌘U</kbd> で復元できます。</li>
     <li><code>index.json</code> が壊れた場合は、「インデックスを再構築…」でノートファイルから作り直せます。古いインデックスは残ります。</li>
   </ul>
   <p>保存場所を変更すると、保存フォルダ全体を新しい場所にコピーし、元のフォルダは残します。</p>
@@ -2483,7 +2487,7 @@ claude mcp add --transport stdio --scope user inkflit -- /Applications/Inkflit.a
   <ul>
     <li>ノートは <code>index</code>（Inkflit に表示される番号）か、変わらない <code>id</code> で指定します。ノートを追加・削除すると番号は変わります。</li>
     <li>新しいノートは末尾に追加されます。<code>position</code> に <code>"first"</code>、<code>"last"</code>、または数値を指定すると別の位置に置けます。</li>
-    <li>削除したノートはゴミ箱に入ります。</li>
+    <li>本文または添付ファイルがあるノートは削除後にゴミ箱に入ります。</li>
   </ul>
   <h3>リンク</h3>
   <pre><code>open 'inkflit://note/append?index=2&amp;content=Remember%20milk'

@@ -137,7 +137,8 @@ test('math presets in Settings insert the displayed function, unit and currency'
   }
 });
 
-test('the list appears after @ only outside code and words', () => {
+test('the list appears after @ only outside code and words', ({ mock }) => {
+  mock.timers.enable({ apis: ['Date'], now });
   const labels = doc => {
     const pos = doc.indexOf('|'), text = doc.replace('|', '');
     const state = EditorState.create({ doc: text, extensions: [markdown()] });
