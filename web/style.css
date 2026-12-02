@@ -254,26 +254,41 @@ header :is(.nav,.actions) button:is(:hover,[aria-pressed=true]){background:var(-
 :root[data-minimal-chrome="true"] header :is(#search,#attachments,#new,#delete),
 :root[data-minimal-chrome="true"] footer:not(:has(#save.error)){display:none}
 :root[data-minimal-chrome="true"] header{
-  position:absolute;inset:0 0 auto 0;z-index:5;height:28px;padding:0 10px;
+  position:absolute;inset:0 0 auto 0;z-index:5;height:24px;padding:0 8px;
   background:transparent;border-bottom:0;
 }
-:root[data-minimal-chrome="true"] header .nav{gap:2px}
-:root[data-minimal-chrome="true"] header .nav span{min-width:34px;font-size:10.5px;color:var(--ui-muted,#89796e);opacity:.68;transition:opacity .18s ease}
+:root[data-minimal-chrome="true"] header .nav{gap:1px}
+:root[data-minimal-chrome="true"] header .nav span{
+  min-width:28px;font-size:10px;color:var(--ui-muted,#89796e);opacity:0;
+  transition:opacity .2s cubic-bezier(.22,1,.36,1);
+}
 :root[data-minimal-chrome="true"] header button{
-  min-width:24px;height:22px;padding:0 5px;border-radius:5px;
-  font-size:16px;line-height:20px;color:var(--ui-muted,#89796e);opacity:.68;
-  transition:opacity .18s ease,background-color .18s ease,color .18s ease;
+  min-width:20px;height:18px;padding:0 4px;border-radius:4px;
+  font-size:14px;line-height:16px;color:var(--ui-muted,#89796e);opacity:0;
+  transition:opacity .2s cubic-bezier(.22,1,.36,1),background-color .16s ease,color .16s ease;
 }
-:root[data-minimal-chrome="true"] header:hover :is(button,.nav span),
-:root[data-minimal-chrome="true"] header button[aria-pressed="true"]{opacity:1}
-:root[data-minimal-chrome="true"] header :is(.nav,.actions) button:is(:hover,[aria-pressed="true"]){
-  background:var(--ui-hover,#f9ddc6);color:var(--ui-accent,#b95c1d);
+:root[data-minimal-chrome="true"] header button[aria-pressed="true"]{
+  opacity:.28;background:transparent;color:var(--ui-accent,#b95c1d);
 }
-:root[data-minimal-chrome="true"] #pin-window svg{width:15px;height:15px}
-:root[data-minimal-chrome="true"] .note-page{padding-top:28px}
-:root[data-minimal-chrome="true"] .cm-content{padding-top:10px!important}
-:root[data-minimal-chrome="true"] .palette{top:28px}
-:root[data-minimal-chrome="true"] .command-toast{top:32px}
+:root[data-minimal-chrome="true"][data-mini-bar-hover="true"] header .nav span,
+:root[data-minimal-chrome="true"] header:is(:hover,:focus-within) .nav span{opacity:.48}
+:root[data-minimal-chrome="true"][data-mini-bar-hover="true"] header button:not(:disabled),
+:root[data-minimal-chrome="true"] header:is(:hover,:focus-within) button:not(:disabled){opacity:.68}
+:root[data-minimal-chrome="true"][data-mini-bar-hover="true"] header button:disabled,
+:root[data-minimal-chrome="true"] header:is(:hover,:focus-within) button:disabled{opacity:.18}
+:root[data-minimal-chrome="true"][data-mini-bar-hover="true"] header button[aria-pressed="true"],
+:root[data-minimal-chrome="true"] header:is(:hover,:focus-within) button[aria-pressed="true"]{opacity:.88}
+:root[data-minimal-chrome="true"] header :is(.nav,.actions) button:hover:not(:disabled){
+  opacity:1;background:color-mix(in srgb,var(--ui-muted,#89796e) 14%,transparent);color:var(--ui-ink,#302921);
+}
+:root[data-minimal-chrome="true"] header .actions button[aria-pressed="true"]:hover{
+  opacity:1;background:color-mix(in srgb,var(--ui-accent,#b95c1d) 16%,transparent);color:var(--ui-accent,#b95c1d);
+}
+:root[data-minimal-chrome="true"] #pin-window svg{width:13px;height:13px;stroke-width:1.65}
+:root[data-minimal-chrome="true"] .note-page{padding-top:20px}
+:root[data-minimal-chrome="true"] .cm-content{padding-top:8px!important}
+:root[data-minimal-chrome="true"] .palette{top:24px}
+:root[data-minimal-chrome="true"] .command-toast{top:28px}
 footer{position:relative}
 .escape-hint{
   position:absolute;right:12px;bottom:6px;z-index:25;

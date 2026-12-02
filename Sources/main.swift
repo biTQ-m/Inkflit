@@ -132,7 +132,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         backdrop.autoresizingMask = [.width, .height]; web.frame = container.bounds; web.autoresizingMask = [.width, .height]
         container.addSubview(backdrop); container.addSubview(web)
         toolbarDrag = ToolbarDragView(frame: NSRect(x: 0, y: container.bounds.height - 46, width: container.bounds.width, height: 46))
-        toolbarDrag.autoresizingMask = [.width, .minYMargin]; container.addSubview(toolbarDrag)
+        toolbarDrag.autoresizingMask = [.width, .minYMargin]
+        toolbarDrag.onHoverChange = { [weak self] hovering in
+            self?.web?.evaluateJavaScript("window.setMiniBarHover?.(\(hovering ? "true" : "false"))", completionHandler: nil)
+        }
+        container.addSubview(toolbarDrag)
         window.contentView = container; window.delegate = self
         if let size = savedWindowSize() { window.setFrame(NSRect(origin: .zero, size: size), display: false) }
         window.center()
@@ -783,6 +787,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
                 if let error, success { self.showError(L("error.saveFailedDetail") + error.localizedDescription) }
                 self.hidePending = false
                 guard !automatically || self.canHideAutomatically else { return }
+                self.toolbarDrag.clearHover()
                 self.restoreInputSource(); self.window.orderOut(nil)
             }
         }

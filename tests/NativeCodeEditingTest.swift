@@ -836,20 +836,21 @@ final class NativeCodeEditingTest {
         (() => {
           return document.documentElement.dataset.minimalChrome === 'true'
             && getComputedStyle(document.querySelector('.drag-bar')).display === 'none'
-            && getComputedStyle(document.querySelector('header')).height === '28px'
+            && getComputedStyle(document.querySelector('header')).height === '24px'
             && getComputedStyle(document.getElementById('search')).display === 'none'
             && getComputedStyle(document.getElementById('new')).display === 'none'
             && getComputedStyle(document.getElementById('delete')).display === 'none'
             && getComputedStyle(document.getElementById('previous')).display !== 'none'
             && getComputedStyle(document.getElementById('next')).display !== 'none'
-            && getComputedStyle(document.getElementById('pin-window')).display !== 'none'
+            && +getComputedStyle(document.getElementById('next')).opacity === 0
+            && +getComputedStyle(document.getElementById('pin-window')).opacity === 0
             && getComputedStyle(document.querySelector('footer')).display === 'none';
         })()
         """) { [self] in
             later { [self] in
                 guard app.toolbarDrag.buttonRects.count == 3,
-                      root.hitTest(NSPoint(x: root.bounds.midX, y: root.bounds.height - 14)) is ToolbarDragView,
-                      !(root.hitTest(NSPoint(x: root.bounds.midX, y: root.bounds.height - 40)) is ToolbarDragView),
+                      root.hitTest(NSPoint(x: root.bounds.midX, y: root.bounds.height - 12)) is ToolbarDragView,
+                      !(root.hitTest(NSPoint(x: root.bounds.midX, y: root.bounds.height - 34)) is ToolbarDragView),
                       app.toolbarDrag.buttonRects.allSatisfy({ rect in
                           !(root.hitTest(NSPoint(x: rect.midX, y: root.bounds.height - rect.midY)) is ToolbarDragView)
                       }) else {
@@ -869,12 +870,17 @@ final class NativeCodeEditingTest {
                           for (let i = 0; i < 40; i++) { const v = read(); if (v) return v; await new Promise(r => setTimeout(r, 30)); }
                           throw Error(msg);
                         };
+                        window.setMiniBarHover(true);
+                        await waitFor(() => +getComputedStyle(document.getElementById('next')).opacity > 0.5, 'mini bar hover reveal');
+                        window.setMiniBarHover(false);
+                        await waitFor(() => +getComputedStyle(document.getElementById('next')).opacity < 0.05, 'mini bar idle hide');
                         document.getElementById('next').click();
                         await waitFor(() => JSON.parse(window.exportNotesJSON()).selected === 'second', 'mini bar next note');
                         document.getElementById('previous').click();
                         await waitFor(() => JSON.parse(window.exportNotesJSON()).selected === 'tasks', 'mini bar previous note');
                         document.getElementById('pin-window').click();
-                        await waitFor(() => document.getElementById('pin-window').dataset.mode === 'keepOpen', 'mini bar pin keepOpen');
+                        await waitFor(() => document.getElementById('pin-window').dataset.mode === 'keepOpen'
+                          && +getComputedStyle(document.getElementById('pin-window')).opacity > 0.2, 'mini bar pin subtle indicator');
                         document.getElementById('pin-window').click();
                         document.getElementById('pin-window').click();
                         await waitFor(() => document.getElementById('pin-window').dataset.mode === 'off', 'mini bar pin off');

@@ -111,6 +111,11 @@ export function installBridge() {
     snippetPlaceholders: settingsSnippetPlaceholders,
     resolveNativeRequest,
     setShortcutLabel: label => { $('shortcut').textContent = label; },
+    setMiniBarHover: hovering => {
+      const root = document.documentElement;
+      if (hovering && root.dataset.minimalChrome === 'true') root.dataset.miniBarHover = 'true';
+      else delete root.dataset.miniBarHover;
+    },
     // Settings
     setLanguage: applyLanguage,
     setVimEnabled,
@@ -142,7 +147,7 @@ export function installBridge() {
         const minimal = Boolean(hideChrome);
         const changed = (root.dataset.minimalChrome === 'true') !== minimal;
         if (minimal) root.dataset.minimalChrome = 'true';
-        else delete root.dataset.minimalChrome;
+        else { delete root.dataset.minimalChrome; delete root.dataset.miniBarHover; }
         if (changed) {
           app.editor?.requestMeasure();
           reportToolbarRegions();
