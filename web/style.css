@@ -1,6 +1,6 @@
 :root{color-scheme:light;--ink:#302921;--muted:#89796e;--accent:#b95c1d;--paper:#fffdfa}*{box-sizing:border-box}html,body{height:100%;margin:0;background:transparent}body{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink)}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #d67530;outline-offset:2px}.app{height:100%;display:flex;flex-direction:column;background:var(--paper);border-radius:12px;overflow:hidden}.drag-bar{height:18px;flex:none;background:#fff0e2}header{height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff0e2;border-bottom:1px solid #f0dbc9}.nav,.actions{display:flex;align-items:center;gap:5px}.nav span{min-width:40px;text-align:center;font-size:11px;color:#967c69;font-variant-numeric:tabular-nums}button{border:0;background:transparent;border-radius:6px;padding:4px 8px;color:#8c5b39}.nav button,.actions button{font-size:20px;line-height:22px;min-width:30px}.actions button:hover,.nav button:hover,button[aria-pressed=true]{background:#f9ddc6;color:#773f1d}button:disabled{opacity:.35;cursor:default}main{min-height:0;flex:1;display:flex;flex-direction:column}.editor{flex:1;min-height:0;overflow:auto}.editor .cm-editor{height:100%;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:var(--editor-font-size,14px);line-height:1.65}.cm-scroller{overflow:auto}.editor .cm-editor .cm-scroller{font-family:var(--editor-font-family,monospace);line-height:inherit}.cm-content{padding:22px 28px 1.7em!important}.cm-editor.cm-focused{outline:none}.cm-cursor{border-left-color:#c66522!important}.cm-selectionBackground{background:#f8d7bc!important}footer{height:38px;padding:0 18px;display:flex;align-items:center;gap:12px;border-top:1px solid #f3e8df;color:#a38e7e;font-size:11px}.mode{color:#ad561e;font-weight:700;min-width:55px}.hint{margin-left:auto}#save.error{color:#b63e3e}[hidden]{display:none!important}
 
-.task-checkbox{--task-tone:var(--ui-button);display:inline-grid;place-items:center;vertical-align:middle;inline-size:max(1rem,1em);block-size:max(1rem,1em);padding:0;margin-inline:.125rem;border-radius:50%;cursor:pointer}
+.task-checkbox{--task-tone:var(--ui-button);position:relative;top:-.095em;display:inline-grid;place-items:center;vertical-align:middle;inline-size:max(1rem,1em);block-size:max(1rem,1em);padding:0;margin-inline:.125rem;border-radius:50%;cursor:pointer}
 .task-checkbox:hover,.task-checkbox[aria-checked="true"]{--task-tone:var(--ui-accent)}
 .task-checkbox[aria-checked="true"]:hover{--task-tone:var(--ui-button)}
 .task-checkbox:active{transform:scale(.98)}
@@ -10,11 +10,12 @@
 .task-checkbox::after{inline-size:.25rem;block-size:.25rem;background:var(--task-tone)}
 .task-checkbox[aria-checked="true"]::before{padding:.125rem;border-color:var(--task-tone);background:var(--task-tone);background-clip:content-box;transform:none}
 .task-checkbox[aria-checked="true"]::after{inline-size:.55em;block-size:.32em;border:solid var(--ui-paper);border-width:0 0 .125em .125em;border-radius:0;background:none;transform:translateY(-.08em) rotate(-45deg)}
-:root[data-checkbox-style="square"] .task-checkbox{border-radius:.24em}
-:root[data-checkbox-style="square"] .task-checkbox::before{border-radius:.24em;border:1.35px solid var(--task-tone);transform:none}
+:root[data-checkbox-style="square"] .task-checkbox{border-radius:.22em}
+:root[data-checkbox-style="square"] .task-checkbox::before{inline-size:88%;block-size:88%;border-radius:.22em;border:1.35px solid var(--task-tone);transform:none}
 :root[data-checkbox-style="square"] .task-checkbox::after,:root[data-checkbox-style="circle"] .task-checkbox::after,:root[data-checkbox-style="minimal"] .task-checkbox::after{background:transparent}
 :root[data-checkbox-style="square"] .task-checkbox[aria-checked="true"]::before,:root[data-checkbox-style="circle"] .task-checkbox[aria-checked="true"]::before{padding:0;border-color:var(--task-tone);background:var(--task-tone);background-clip:border-box}
-:root[data-checkbox-style="circle"] .task-checkbox::before{border:1.35px solid var(--task-tone);transform:none}
+:root[data-checkbox-style="square"] .task-checkbox[aria-checked="true"]::after{inline-size:.5em;block-size:.29em}
+:root[data-checkbox-style="circle"] .task-checkbox::before{inline-size:92%;block-size:92%;border:1.35px solid var(--task-tone);transform:none}
 :root[data-checkbox-style="minimal"] .task-checkbox{border-radius:.16em}
 :root[data-checkbox-style="minimal"] .task-checkbox::before{
   inline-size:92%;block-size:86%;padding:0;border-radius:1px;transform:none;

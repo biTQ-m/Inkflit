@@ -1011,6 +1011,7 @@ final class SettingsController: NSWindowController, NSTextFieldDelegate {
         opacityValue.stringValue = "\(appearance.opacity)%"; blurValue.stringValue = "\(appearance.blur)%"
         applySettingsAccent(theme)
         setAppearance(appearance)
+        renderThemePreview(getTheme())
     }
     private func applyTextureStrengthControls(_ appearance: WindowAppearance) {
         let enabled = appearance.paper != .plain

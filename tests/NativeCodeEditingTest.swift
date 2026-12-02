@@ -794,6 +794,9 @@ final class NativeCodeEditingTest {
           const unchecked = document.querySelector('#editor .task-checkbox[aria-checked="false"]');
           const checked = document.querySelector('#editor .task-checkbox[aria-checked="true"]');
           if (!unchecked || !checked) return false;
+          const lineRect = unchecked.closest('.cm-line').getBoundingClientRect();
+          const boxRect = unchecked.getBoundingClientRect();
+          if (Math.abs((boxRect.top + boxRect.bottom) / 2 - (lineRect.top + lineRect.bottom) / 2) > 1.1) return false;
           const before = getComputedStyle(unchecked, '::before');
           const after = getComputedStyle(unchecked, '::after');
           const checkedBefore = getComputedStyle(checked, '::before');
